@@ -103,7 +103,7 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
 /* background players + hover */
 .media .bg,.thumb .bg{position:absolute;border:0;pointer-events:none;opacity:0;transition:opacity .6s}
 .media video.bg,.thumb video.bg{inset:0;width:100%;height:100%;object-fit:cover}
-.media iframe,.thumb iframe{position:absolute;left:-12%;top:-12%;width:124%;height:124%;border:0;pointer-events:none;opacity:0;transition:opacity .6s}
+.media iframe,.thumb iframe{position:absolute;left:-16%;top:-16%;width:132%;height:132%;border:0;pointer-events:none;opacity:0;transition:opacity .6s}
 .media iframe.on,.thumb iframe.on{opacity:1}
 .bg.on{opacity:1}
 .thumb .pl{z-index:2}
@@ -134,7 +134,7 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
 .tmedia img{width:100%;height:100%;object-fit:cover;display:block}
 .tmedia .bg{position:absolute;border:0;pointer-events:none;opacity:0;transition:opacity .6s}
 .tmedia video.bg{inset:0;width:100%;height:100%;object-fit:cover}
-.tmedia iframe{position:absolute;left:-12%;top:-12%;width:124%;height:124%;border:0;pointer-events:none;opacity:0;transition:opacity .6s}
+.tmedia iframe{position:absolute;left:-16%;top:-16%;width:132%;height:132%;border:0;pointer-events:none;opacity:0;transition:opacity .6s}
 .tmedia iframe.on,.tmedia .bg.on{opacity:1}
 .ttag{position:absolute;left:0;right:0;top:0;z-index:3;padding:7px 12px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#e6e6e6;background:rgba(18,18,18,.78);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tt{display:none;text-transform:none;letter-spacing:0;font-weight:400;font-size:12.5px;color:#cfcfcf}
@@ -196,7 +196,7 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
   <div class="deco-m" data-t="m1"></div>
   <div class="wrap">
     <div class="hl-head">
-      <h2>Start with these <span class="masc hl-m" aria-hidden="true"></span></h2>
+      <h2>Top 3 works <span class="masc hl-m" aria-hidden="true"></span></h2>
       <div class="hchips" id="hchips"></div>
     </div>
   </div>
@@ -341,7 +341,7 @@ function ensurePlayer(box) {
           },
           onStateChange: (e) => {
             clearTimeout(p.t);
-            if (e.data === 1) p.t = setTimeout(show, 2600);
+            if (e.data === 1) p.t = setTimeout(show, 4000);
             else if (e.data !== 3 && p.el) p.el.classList.remove('on');
           }
         }
@@ -378,6 +378,21 @@ function observeMedia() {
 
 /* highlights strip: filters, infinite loop, edge-hover scrolling */
 let hfilter = 'todos', loopW = 0;
+const TOP = {
+  motion: ['4PCwBkKmYl8', '_LWMGw9bvYk', 'vYV0uatun04'],
+  social: ['DDzlQGbRiBY', 'C6Bmyf2ubU7', 'DD2qcxiSfTJ']
+};
+const keyOf = (w) => w.ig || w.id;
+function topList(k) {
+  const all = WORKS.map((w, i) => ({ w, i }));
+  if (k === 'todos') {
+    const pick = new Set();
+    FILTERS.forEach(([c]) => { if (c !== 'todos') topList(c).forEach((o) => pick.add(o.i)); });
+    return all.filter((o) => pick.has(o.i));
+  }
+  if (TOP[k]) return TOP[k].map((id) => all.find((o) => keyOf(o.w) === id)).filter(Boolean);
+  return all.filter((o) => o.w.keys.includes(k)).slice(0, 3);
+}
 function layout() {}
 const DESC = {
   Sb8AkDf8T4w: 'Documentary edit: archive footage, maps and motion graphics.',
@@ -411,7 +426,7 @@ function tileHTML(w, i, copy) {
 }
 function renderStrip() {
   $('hchips').innerHTML = FILTERS.map(([k, l]) => '<button class="hchip" data-k="' + k + '" aria-pressed="' + (k === hfilter) + '">' + l + '</button>').join('');
-  const list = WORKS.map((w, i) => ({ w, i })).filter((o) => hfilter === 'todos' || o.w.keys.includes(hfilter));
+  const list = topList(hfilter);
   const track = $('track'), strip = $('strip');
   track.classList.toggle('all', hfilter === 'todos');
   track.classList.remove('center');
