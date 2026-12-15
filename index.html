@@ -36,9 +36,10 @@ nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between
 .logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px}
 .logo span{width:34px;height:34px;border-radius:9px;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-family:Lora,serif}
 .links{display:flex;flex-wrap:wrap;gap:28px;font-size:15px}
-.hero{background:#eee;border-radius:28px;display:flex;flex-wrap:wrap;overflow:hidden}
+.hero{background:#eee;border-radius:28px;display:flex;flex-wrap:wrap;overflow:hidden;min-height:calc(100svh - 48px)}
+.herowrap{max-width:1640px}
 .hero-txt{flex:999 1 460px;padding:clamp(36px,5vw,72px) clamp(24px,4vw,56px);display:flex;flex-direction:column;justify-content:center;gap:22px;position:relative}
-.hero h1{margin:0;font-family:Lora,Georgia,serif;font-weight:600;font-size:clamp(40px,5vw,64px);line-height:1.05}
+.hero h1{margin:0;font-family:Lora,Georgia,serif;font-weight:600;font-size:clamp(40px,5.2vw,84px);line-height:1.05}
 
 .proof{display:flex;gap:44px;margin:8px 0 0;padding-top:20px;border-top:1px solid #d6d6d6;max-width:520px}
 .proof b{display:block;font-family:Lora,Georgia,serif;font-weight:500;font-size:30px;line-height:1.1;color:#111}
@@ -178,14 +179,7 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
 <body>
 
 <section class="band" style="padding-top:24px;padding-bottom:72px">
-  <div class="wrap">
-    <nav>
-      <a class="logo" href="#home"><span>P</span>Pedro Apolinário</a>
-      <div class="links"><a href="#highlights">Highlights</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></div>
-      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
-        <a class="btn solid" href="https://wa.me/5569992683609">Message me</a>
-      </div>
-    </nav>
+  <div class="wrap herowrap">
     <div class="hero" id="home">
       <div class="hero-txt">
         <div class="deco twk" style="right:48px;top:56px"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#111"/></svg></div>
