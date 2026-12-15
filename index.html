@@ -125,12 +125,16 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
 .hchip{border:0;background:none;color:#8f8f8f;font-size:14px;padding:8px 0;cursor:pointer;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
 .hchip:hover{color:#fff}
 .hchip[aria-pressed=true]{color:#fff;border-bottom-color:#fff}
-.strip{position:relative;z-index:2;width:100vw;margin:40px 0 0 calc(50% - 50vw);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.strip{position:relative;z-index:2;width:100vw;margin:16px 0 -24px calc(50% - 50vw);padding:24px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .strip::-webkit-scrollbar{display:none}
 .track{display:flex;gap:14px;width:max-content;padding:0 4vw}
-.tile{position:relative;flex:none;height:380px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#161616;cursor:pointer;transition:scale .35s ease}
+.tile{position:relative;flex:none;height:var(--th,380px);aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#161616;cursor:pointer;transition:scale .45s cubic-bezier(.2,.7,.2,1),translate .45s cubic-bezier(.2,.7,.2,1),opacity .45s,filter .45s}
 .tile.v{aspect-ratio:9/16}
-.tile:hover{scale:1.03}
+.tile:hover{scale:1.05;z-index:4}
+.track:has(.tile:hover) .tile:not(:hover){scale:.93;opacity:.5;filter:saturate(.6)}
+.tile:has(~ .tile:hover){translate:-18px 0}
+.tile:hover ~ .tile{translate:18px 0}
+.tnum{font-family:Lora,serif;font-size:13px;font-weight:600;color:#fff;margin-right:10px;letter-spacing:0}
 .tile:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .tmedia{position:absolute;inset:0}
 .tmedia img{width:100%;height:100%;object-fit:cover;display:block}
@@ -144,7 +148,7 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
 .track.all .tg{display:none}
 .track.all .tt{display:inline}
 .track.center{width:100%;justify-content:center}
-@media (max-width:600px){.tile{height:260px}}
+@media (max-width:600px){.tile{height:min(var(--th,260px),260px)}}
 .seeall{position:relative;z-index:2;display:flex;justify-content:center;margin-top:40px}
 .btn.light{background:#fff;color:#111;border-color:#fff}
 #work.reveal{animation:revealUp .7s ease both}
@@ -423,13 +427,13 @@ const DESC = {
   C3Lm3uwvPom: 'Motion graphics for a supermarket campaign.',
   C1mevrUOIkQ: 'Motion graphics for a supermarket campaign.'
 };
-function tileHTML(w, i, copy) {
+function tileHTML(w, i, copy, n) {
   const media = w.ig
     ? (w.cover ? '<img src="' + w.cover + '" alt="" loading="lazy">' : '')
     : '<img src="' + pic(w) + '" data-id="' + w.id + '"' + (w.poster ? '' : ' onerror="' + fallback + '"') + ' alt="" loading="lazy">';
   const data = w.ig ? '' : (w.clip ? ' data-clip="' + w.clip + '"' : ' data-yt="' + w.id + '"');
   const d = DESC[w.ig || w.id] || '';
-  return '<div class="tile' + (w.ig ? ' v' : '') + '" role="button" tabindex="' + (copy === 1 ? 0 : -1) + '" data-i="' + i + '" data-copy="' + copy + '" aria-label="Watch ' + esc(w.title) + '"' + (copy === 1 ? '' : ' aria-hidden="true"') + '><div class="tmedia"' + data + '>' + media + '</div><div class="ttag"><span class="tg">' + esc(w.cat) + '</span><span class="tt"><b>' + esc(w.title) + '</b>' + (d ? ' · ' + esc(d) : '') + '</span></div></div>';
+  return '<div class="tile' + (w.ig ? ' v' : '') + '" role="button" tabindex="' + (copy === 1 ? 0 : -1) + '" data-i="' + i + '" data-copy="' + copy + '" aria-label="Watch ' + esc(w.title) + '"' + (copy === 1 ? '' : ' aria-hidden="true"') + '><div class="tmedia"' + data + '>' + media + '</div><div class="ttag">' + (n ? '<span class="tnum">' + String(n).padStart(2, '0') + '</span>' : '') + '<span class="tg">' + esc(w.cat) + '</span><span class="tt"><b>' + esc(w.title) + '</b>' + (d ? ' · ' + esc(d) : '') + '</span></div></div>';
 }
 function renderStrip() {
   $('hchips').innerHTML = FILTERS.map(([k, l]) => '<button class="hchip" data-k="' + k + '" aria-pressed="' + (k === hfilter) + '">' + l + '</button>').join('');
@@ -437,15 +441,15 @@ function renderStrip() {
   const track = $('track'), strip = $('strip');
   track.classList.toggle('all', hfilter === 'todos');
   track.classList.remove('center');
-  track.innerHTML = list.map(({ w, i }) => tileHTML(w, i, 1)).join('');
-  const fits = track.scrollWidth <= strip.clientWidth;
-  if (fits || list.length < 3) { loopW = 0; track.classList.add('center'); strip.scrollLeft = 0; }
-  else {
-    track.innerHTML = [0, 1, 2].map((c) => list.map(({ w, i }) => tileHTML(w, i, c)).join('')).join('');
-    const first = track.querySelector('[data-copy="1"]'), zero = track.querySelector('[data-copy="0"]');
-    loopW = first.offsetLeft - zero.offsetLeft;
-    strip.scrollLeft = loopW;
-  }
+  const top3 = hfilter !== 'todos';
+  track.innerHTML = list.map(({ w, i }, k) => tileHTML(w, i, 1, top3 ? k + 1 : 0)).join('');
+  loopW = 0;
+  if (top3) {
+    const avail = strip.clientWidth * 0.92 - 14 * (list.length - 1) - 40;
+    const sum = list.reduce((a, { w }) => a + (w.ig ? 9 / 16 : 16 / 9), 0);
+    track.style.setProperty('--th', Math.min(380, avail / sum) + 'px');
+  } else track.style.removeProperty('--th');
+  if (track.scrollWidth <= strip.clientWidth) { track.classList.add('center'); strip.scrollLeft = 0; }
   observeMedia(); refreshMedia();
 }
 $('hchips').addEventListener('click', (e) => { const b = e.target.closest('.hchip'); if (b) { hfilter = b.dataset.k; renderStrip(); } });
