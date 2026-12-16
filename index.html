@@ -97,6 +97,9 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
 .hl{position:absolute;left:16px;top:16px;z-index:2;background:rgba(0,0,0,.65);color:#fff;font-size:13px;font-weight:500;border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
 .player iframe{width:100%;height:100%;border:0;display:block}
 .yp{position:absolute;inset:0;overflow:hidden;background:#000}
+.wm{position:absolute;right:16px;bottom:60px;z-index:5;display:flex;align-items:center;gap:7px;color:#fff;font-size:13px;font-weight:600;letter-spacing:.01em;opacity:.6;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.6);user-select:none}
+.wm .masc{position:relative;width:22px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+@media (max-width:600px){.wm{font-size:11px;bottom:52px;right:10px}.wm .masc{width:18px}}
 .yp .yfr{position:absolute;inset:0}
 .yp .yfr iframe{pointer-events:none}
 .yp .shield{position:absolute;inset:0;z-index:2;cursor:pointer}
@@ -515,6 +518,7 @@ renderGrid();
 var ypCur = null;
 const IC = { play: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg>', pause: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>', vol: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg>', mute: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M17 9l5 6M22 9l-5 6"/></svg>', fs: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>' };
 const fmt = (t) => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const addWM = () => { const p = $('player'); if (!p.querySelector('.wm')) p.insertAdjacentHTML('beforeend', '<div class="wm" aria-hidden="true"><span class="masc"></span>@pedroapolinario.editor</div>'); };
 function mountYP(w) {
   if (ypCur) { clearInterval(ypCur.iv); try { ypCur.p.destroy(); } catch (e) {} ypCur = null; }
   const pl = $('player');
@@ -558,13 +562,14 @@ function openWork(w) {
   if (w.ig) $('igOpen').href = 'https://www.instagram.com/' + (w.igp ? 'p/' : 'reel/') + w.ig + '/';
   $('box').classList.toggle('vert', !!w.ig);
   $('ytFull').hidden = !(w.clip && w.id);
-  $('ytFull').onclick = () => { $('ytFull').hidden = true; mountYP(w); };
+  $('ytFull').onclick = () => { $('ytFull').hidden = true; mountYP(w); addWM(); };
   $('player').innerHTML = w.clip
     ? '<video src="' + w.clip + '" controls autoplay muted loop playsinline></video><div class="hl">You\'re watching the best parts of this video</div>'
     : w.ig
     ? '<iframe src="https://www.instagram.com/' + (w.igp ? 'p/' : 'reel/') + w.ig + '/embed/" title="' + esc(w.title) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen scrolling="no"></iframe>'
     : '';
   if (!w.clip && !w.ig) mountYP(w);
+  if (!w.ig) addWM();
   if (!modalOpen) hashBeforeVideo = location.hash.startsWith('#video/') ? filterHash() : location.hash;
   setHash('#video/' + slugOf(w));
   lastFocus = document.activeElement;
