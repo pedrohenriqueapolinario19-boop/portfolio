@@ -534,15 +534,11 @@ function mountYP(w) {
       playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, iv_load_policy: 3, disablekb: 1, fs: 0, modestbranding: 1 },
       events: {
         onReady: (e) => { st.ready = true; e.target.getIframe().setAttribute('referrerpolicy', 'strict-origin-when-cross-origin'); e.target.playVideo();
-          st.iv = setInterval(() => { const d = st.p.getDuration(), c = st.p.getCurrentTime(); q('.yseek i').style.width = (d ? c / d * 100 : 0) + '%'; q('.ytime').textContent = fmt(c) + ' / ' + fmt(d); }, 250); },
-        onStateChange: (e) => {
-          clearTimeout(st.t);
-          const on = e.data === 1;
-          root.classList.toggle('paused', !on);
-          q('.ypp').innerHTML = on ? IC.pause : IC.play;
-          if (on) st.t = setTimeout(() => q('.ycov').classList.add('off'), 3000);
-          else if (e.data === 2 || e.data === 0) q('.ycov').classList.remove('off');
-        }
+          st.iv = setInterval(() => { const d = st.p.getDuration(), c = st.p.getCurrentTime(); q('.yseek i').style.width = (d ? c / d * 100 : 0) + '%'; q('.ytime').textContent = fmt(c) + ' / ' + fmt(d);
+            const ps = st.p.getPlayerState(), on = ps === 1 || (ps === 3 && c > 0.5);
+            if (on && c > 1.2) q('.ycov').classList.add('off'); else if (ps === 2 || ps === 0) q('.ycov').classList.remove('off');
+            root.classList.toggle('paused', !on); q('.ypp').innerHTML = on ? IC.pause : IC.play; }, 250); },
+        onStateChange: (e) => { if (e.data === 1) { clearTimeout(st.t); st.t = setTimeout(() => q('.ycov').classList.add('off'), 2500); } }
       }
     });
   };
