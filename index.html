@@ -398,7 +398,7 @@ function observeMedia() {
 }
 
 /* highlights strip: filters, infinite loop, edge-hover scrolling */
-let hfilter = 'todos', loopW = 0;
+let hfilter = 'motion', loopW = 0;
 const TOP = {
   motion: ['4PCwBkKmYl8', '_LWMGw9bvYk', 'vYV0uatun04'],
   social: ['DDzlQGbRiBY', 'C6Bmyf2ubU7', 'DD2qcxiSfTJ']
@@ -447,7 +447,7 @@ function tileHTML(w, i, copy, n) {
   return '<div class="tile' + (w.ig ? ' v' : '') + '" role="button" tabindex="' + (copy === 1 ? 0 : -1) + '" data-i="' + i + '" data-copy="' + copy + '" aria-label="Watch ' + esc(w.title) + '"' + (copy === 1 ? '' : ' aria-hidden="true"') + '><div class="tmedia"' + data + '>' + media + '</div><div class="ttag">' + (n ? '<span class="tnum">' + String(n).padStart(2, '0') + '</span>' : '') + '<span class="tg">' + esc(w.cat) + '</span><span class="tt"><b>' + esc(w.title) + '</b>' + (d ? ' · ' + esc(d) : '') + '</span></div></div>';
 }
 function renderStrip() {
-  $('hchips').innerHTML = FILTERS.map(([k, l]) => '<button class="hchip" data-k="' + k + '" aria-pressed="' + (k === hfilter) + '">' + l + '</button>').join('');
+  $('hchips').innerHTML = FILTERS.filter(([k]) => k !== 'todos').map(([k, l]) => '<button class="hchip" data-k="' + k + '" aria-pressed="' + (k === hfilter) + '">' + l + '</button>').join('');
   const list = topList(hfilter);
   const track = $('track'), strip = $('strip');
   track.classList.toggle('all', hfilter === 'todos');
