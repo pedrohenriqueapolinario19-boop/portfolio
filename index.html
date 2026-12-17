@@ -175,6 +175,9 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
 .tile:hover,.track:has(.tile:hover) .tile:not(:hover){scale:1;opacity:1;filter:none}
 .tile:has(~ .tile:hover),.tile:hover ~ .tile{translate:0 0}
 }
+.toTop,#toTop{position:fixed;right:18px;bottom:18px;z-index:40;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(20,20,20,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .3s,transform .3s}
+#toTop.on{opacity:.75;pointer-events:auto;transform:none}
+#toTop:hover{opacity:1}
 .seeall{position:relative;z-index:2;display:flex;justify-content:center;margin-top:40px}
 .btn.light{background:#fff;color:#111;border-color:#fff}
 #work.reveal{animation:revealUp .7s ease both}
@@ -221,6 +224,7 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
   </div>
 </section>
 
+<button id="toTop" type="button" aria-label="Back to top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
 <section class="band dark tm hlsec" id="highlights">
   <div class="deco-m" data-t="m1"></div>
   <div class="wrap">
@@ -473,8 +477,8 @@ function renderStrip() {
   if (track.scrollWidth <= strip.clientWidth) { track.classList.add('center'); strip.scrollLeft = 0; }
   observeMedia(); refreshMedia();
 }
-$('hchips').addEventListener('click', (e) => { const b = e.target.closest('.hchip'); if (b) { hfilter = b.dataset.k; renderStrip(); const a = $('hchips').querySelector('[aria-pressed=true]'); if (a) a.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } });
-$('track').addEventListener('click', (e) => { const t = e.target.closest('.tile'); if (t) openWork(WORKS[+t.dataset.i]); });
+$('hchips').addEventListener('click', (e) => { const b = e.target.closest('.hchip'); if (b) { hfilter = b.dataset.k; renderStrip(); setHash(topHash()); const a = $('hchips').querySelector('[aria-pressed=true]'); if (a) a.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } });
+$('track').addEventListener('click', (e) => { const t = e.target.closest('.tile'); if (t) openWork(WORKS[+t.dataset.i], 'top'); });
 $('track').addEventListener('keydown', (e) => { const t = e.target.closest('.tile'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t.click(); } });
 {
   const strip = $('strip');
@@ -523,7 +527,7 @@ function renderGrid() {
 }
 $('chips').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { filter = b.dataset.k; renderGrid(); setHash(filterHash()); } });
 $('grid').addEventListener('keydown', (e) => { const b = e.target.closest('.work'); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); b.click(); } });
-$('grid').addEventListener('click', (e) => { const b = e.target.closest('.work'); if (b) openWork(WORKS[+b.dataset.i]); });
+$('grid').addEventListener('click', (e) => { const b = e.target.closest('.work'); if (b) openWork(WORKS[+b.dataset.i], 'work'); });
 renderGrid();
 
 /* modal player: YouTube with custom controls, no links out */
@@ -564,7 +568,8 @@ function mountYP(w) {
 
 /* modal with YouTube player */
 var modalOpen = false, lastFocus = null;
-function openWork(w) {
+function openWork(w, ctx) {
+  vctx = ctx || vctx || 'work';
   const ci = CAR.indexOf(w);
   if (ci >= 0) active = ci;
   playing = false; layout();
@@ -584,8 +589,8 @@ function openWork(w) {
     : '';
   if (!w.clip && !w.ig && !w.file) mountYP(w);
   if (!w.ig) addWM();
-  if (!modalOpen) hashBeforeVideo = location.hash.startsWith('#video/') ? filterHash() : location.hash;
-  setHash('#video/' + slugOf(w));
+  hashBeforeVideo = vctx === 'top' ? topHash() : filterHash();
+  setHash((vctx === 'top' ? topHash() : (FSLUG[filter] ? filterHash() : '#work/all')) + '/' + slugOf(w));
   lastFocus = document.activeElement;
   $('modal').classList.add('on'); modalOpen = true; refreshMedia();
   document.body.style.overflow = 'hidden';
@@ -608,33 +613,63 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && modalOpen) closeM
 const FSLUG = { todos: '', motion: 'motion-design', documentario: 'documentary', truecrime: 'true-crime', jogos: 'gaming', vlogs: 'vlogs', social: 'social-media' };
 const slugOf = (w) => w.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const filterHash = () => FSLUG[filter] ? '#work/' + FSLUG[filter] : '#work';
-let hashBeforeVideo = '';
+const topHash = () => '#top3/' + FSLUG[hfilter];
+const keyOfSlug = (sl) => Object.keys(FSLUG).find((key) => FSLUG[key] === sl);
+var vctx = 'work', hashBeforeVideo = '', routing = false;
 function setHash(h) { try { history.replaceState(null, '', h ? h : location.pathname + location.search); } catch (e) {} }
-function revealWork() {
+function revealWork(instant) {
   const sec = $('work'), was = sec.hidden;
   if (was) { sec.hidden = false; sec.classList.add('reveal'); observeMedia(); refreshMedia(); }
-  requestAnimationFrame(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  requestAnimationFrame(() => sec.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'start' }));
 }
+function goTop3(k) {
+  if (k && k !== hfilter) { hfilter = k; renderStrip(); }
+  requestAnimationFrame(() => $('highlights').scrollIntoView({ block: 'start' }));
+}
+const findW = (sl) => WORKS.find((x) => slugOf(x) === sl);
+const inTop = (k, w) => topList(k).some((o) => o.w === w);
 function route() {
-  const h = decodeURIComponent(location.hash.slice(1));
-  if (h === 'work' || h.startsWith('work/')) {
-    const want = h.split('/')[1] || '';
-    const k = Object.keys(FSLUG).find((key) => FSLUG[key] === want);
+  const parts = decodeURIComponent(location.hash.slice(1)).split('/');
+  const [sec, a, b] = parts;
+  routing = true; setTimeout(() => { routing = false; }, 1500);
+  if (sec === 'top3') {
+    const k = keyOfSlug(a) && a !== '' ? keyOfSlug(a) : hfilter;
+    goTop3(k);
+    const w = b && findW(b);
+    if (w) { if (!modalOpen || $('mT').textContent !== w.title) openWork(w, 'top'); }
+    else if (modalOpen) closeModal();
+  } else if (sec === 'work') {
+    const k = a === 'all' || !a ? 'todos' : keyOfSlug(a);
     if (k) { filter = k; renderGrid(); }
-    revealWork();
-  } else if (h.startsWith('video/')) {
-    const w = WORKS.find((x) => slugOf(x) === h.slice(6));
+    revealWork(true);
+    const w = b && findW(b);
+    if (w) { if (!modalOpen || $('mT').textContent !== w.title) openWork(w, 'work'); }
+    else if (modalOpen) closeModal();
+  } else if (sec === 'video') {
+    const w = findW(a);
     if (w) {
-      const k = Object.keys(FSLUG).find((key) => w.keys.includes(key));
-      if (k) { filter = k; renderGrid(); }
-      hashBeforeVideo = filterHash();
-      revealWork();
-      if (!modalOpen || $('mT').textContent !== w.title) openWork(w);
+      const k = Object.keys(FSLUG).find((key) => key !== 'todos' && w.keys.includes(key) && inTop(key, w));
+      if (k) { goTop3(k); openWork(w, 'top'); }
+      else { filter = 'todos'; renderGrid(); revealWork(true); openWork(w, 'work'); }
     }
   } else if (modalOpen) { closeModal(); }
 }
+/* keep the address bar pointing at the section on screen */
+let secT = 0;
+addEventListener('scroll', () => {
+  clearTimeout(secT);
+  secT = setTimeout(() => {
+    if (modalOpen || routing) return;
+    const mid = innerHeight / 2, inSec = (el) => { if (!el || el.hidden) return false; const r = el.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; };
+    const h = inSec($('highlights')) ? topHash() : inSec($('work')) ? filterHash() : '';
+    if ((location.hash || '') !== h) setHash(h);
+  }, 200);
+}, { passive: true });
 addEventListener('hashchange', route);
 route();
+
+$('toTop').onclick = () => { scrollTo({ top: 0, behavior: 'smooth' }); setHash(''); };
+addEventListener('scroll', () => $('toTop').classList.toggle('on', scrollY > innerHeight * 0.8), { passive: true });
 
 /* Discord: copy username */
 $('discord').addEventListener('click', () => {
