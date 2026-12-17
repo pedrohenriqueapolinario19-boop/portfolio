@@ -164,7 +164,17 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
 .track.all .tg{display:none}
 .track.all .tt{display:inline}
 .track.center{width:100%;justify-content:center}
-@media (max-width:600px){.tile{height:min(var(--th,260px),260px)}}
+@media (max-width:700px){
+.hchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:40px;-webkit-mask-image:linear-gradient(90deg,#000 80%,transparent);mask-image:linear-gradient(90deg,#000 80%,transparent)}
+.hchips::-webkit-scrollbar{display:none}
+.hchip{flex:none;font-size:15px}
+.strip{overflow:visible}
+.track,.track.center{flex-direction:column;align-items:center;width:100%;gap:18px;padding:0 20px;box-sizing:border-box}
+.tile{height:auto!important;width:100%;max-width:560px}
+.tile.v{width:min(72%,320px)}
+.tile:hover,.track:has(.tile:hover) .tile:not(:hover){scale:1;opacity:1;filter:none}
+.tile:has(~ .tile:hover),.tile:hover ~ .tile{translate:0 0}
+}
 .seeall{position:relative;z-index:2;display:flex;justify-content:center;margin-top:40px}
 .btn.light{background:#fff;color:#111;border-color:#fff}
 #work.reveal{animation:revealUp .7s ease both}
@@ -463,7 +473,7 @@ function renderStrip() {
   if (track.scrollWidth <= strip.clientWidth) { track.classList.add('center'); strip.scrollLeft = 0; }
   observeMedia(); refreshMedia();
 }
-$('hchips').addEventListener('click', (e) => { const b = e.target.closest('.hchip'); if (b) { hfilter = b.dataset.k; renderStrip(); } });
+$('hchips').addEventListener('click', (e) => { const b = e.target.closest('.hchip'); if (b) { hfilter = b.dataset.k; renderStrip(); const a = $('hchips').querySelector('[aria-pressed=true]'); if (a) a.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } });
 $('track').addEventListener('click', (e) => { const t = e.target.closest('.tile'); if (t) openWork(WORKS[+t.dataset.i]); });
 $('track').addEventListener('keydown', (e) => { const t = e.target.closest('.tile'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); t.click(); } });
 {
