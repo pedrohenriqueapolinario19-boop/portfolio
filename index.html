@@ -205,8 +205,10 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
 .about2{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:60px;align-items:center;position:relative;z-index:2}
 .aph img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center top;border-radius:22px;display:block;filter:grayscale(1)}
 .ab{margin:0 0 16px;font-size:18px;line-height:1.6;color:#cfcfcf;max-width:620px}
-.tl{display:flex;gap:8px;margin-top:26px}
-.tl span{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;font-size:13px;font-weight:700;letter-spacing:-.01em;border:1px solid rgba(255,255,255,.08)}
+.tlh{margin:28px 0 12px;font-size:13px;color:#8a8a8a}
+.tl{display:flex;flex-wrap:wrap;gap:10px 22px}
+.tl span{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfcfcf}
+.tl img{display:block;border-radius:6px}
 @media (max-width:800px){.about2{grid-template-columns:1fr;gap:32px}.aph{max-width:300px}}
 </style>
 </head>
@@ -268,7 +270,7 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
       <p class="ab">I&#39;ve been editing videos for 4 years. I&#39;m a huge documentary fan, and a gamer too: I play games, I watch them, and I edit them.</p>
       <p class="ab">I&#39;ve worked with brands and campaigns, and now I&#39;m diving deeper into YouTube.</p>
       <p class="ab">Open to long-term work with YouTube channels.</p>
-      <div class="tl" aria-label="Tools I use"><span title="After Effects" style="background:#00005b;color:#9999ff">Ae</span><span title="Premiere Pro" style="background:#2a0634;color:#ea77ff">Pr</span><span title="Photoshop" style="background:#001e36;color:#31a8ff">Ps</span><span title="Illustrator" style="background:#330000;color:#ff9a00">Ai</span></div>
+      <p class="tlh">Tools I work with</p><div class="tl" translate="no"><span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNDYiIGhlaWdodD0iNDYiIHJ4PSIxMCIgZmlsbD0iIzAwMDA1YiIgc3Ryb2tlPSIjOTk5OWZmIiBzdHJva2Utb3BhY2l0eT0iLjM1IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjI0IiB5PSIzMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjIwIiBmaWxsPSIjOTk5OWZmIj5BZTwvdGV4dD48L3N2Zz4=" alt="After Effects" width="24" height="24">After Effects</span><span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNDYiIGhlaWdodD0iNDYiIHJ4PSIxMCIgZmlsbD0iIzJhMDYzNCIgc3Ryb2tlPSIjZWE3N2ZmIiBzdHJva2Utb3BhY2l0eT0iLjM1IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjI0IiB5PSIzMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjIwIiBmaWxsPSIjZWE3N2ZmIj5QcjwvdGV4dD48L3N2Zz4=" alt="Premiere Pro" width="24" height="24">Premiere Pro</span><span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNDYiIGhlaWdodD0iNDYiIHJ4PSIxMCIgZmlsbD0iIzAwMWUzNiIgc3Ryb2tlPSIjMzFhOGZmIiBzdHJva2Utb3BhY2l0eT0iLjM1IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjI0IiB5PSIzMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjIwIiBmaWxsPSIjMzFhOGZmIj5QczwvdGV4dD48L3N2Zz4=" alt="Photoshop" width="24" height="24">Photoshop</span><span><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij48cmVjdCB4PSIxIiB5PSIxIiB3aWR0aD0iNDYiIGhlaWdodD0iNDYiIHJ4PSIxMCIgZmlsbD0iIzMzMDAwMCIgc3Ryb2tlPSIjZmY5YTAwIiBzdHJva2Utb3BhY2l0eT0iLjM1IiBzdHJva2Utd2lkdGg9IjEuNSIvPjx0ZXh0IHg9IjI0IiB5PSIzMSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsLEhlbHZldGljYSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iNzAwIiBmb250LXNpemU9IjIwIiBmaWxsPSIjZmY5YTAwIj5BaTwvdGV4dD48L3N2Zz4=" alt="Illustrator" width="24" height="24">Illustrator</span></div>
     </div>
   </div>
 </section>
