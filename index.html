@@ -223,7 +223,11 @@ section.herosec{padding:16px !important}
 .cv{position:relative;height:clamp(250px,32vh,330px);margin-top:40px;perspective:900px;perspective-origin:50% 40%;z-index:2;touch-action:pan-y}
 .cvtrack{position:absolute;inset:0;transform-style:preserve-3d}
 .cvc{position:absolute;left:50%;top:10px;width:var(--cw,290px);margin-left:calc(var(--cw,290px) / -2);background:#fff;border-radius:14px;padding:8px 8px 0;color:#111;cursor:pointer;will-change:transform;backface-visibility:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35)}
-.cvc img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:9px;background:#ddd}
+.cvm{position:relative;width:100%;aspect-ratio:16/10;border-radius:9px;overflow:hidden;background:#ddd}
+.cvm .tmedia img{display:block}
+.hero2 .eb{position:absolute;top:0;bottom:0;width:13%;z-index:3;pointer-events:none;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.hero2 .eb.l{left:0;-webkit-mask-image:linear-gradient(90deg,#000 30%,transparent);mask-image:linear-gradient(90deg,#000 30%,transparent);background:linear-gradient(90deg,rgba(20,20,20,.55),transparent)}
+.hero2 .eb.r{right:0;-webkit-mask-image:linear-gradient(270deg,#000 30%,transparent);mask-image:linear-gradient(270deg,#000 30%,transparent);background:linear-gradient(270deg,rgba(20,20,20,.55),transparent)}
 .cvc .cap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px 11px;font-size:13px}
 .cvc .cap b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cvc .cap i{font-style:normal;font-size:11px;border:1px solid #cfcfcf;border-radius:999px;padding:2px 9px;white-space:nowrap}
@@ -252,6 +256,7 @@ body.mload #mcur{opacity:1;transform:scale(1)}
         <div class="h2btn"><a class="btn light" href="#highlights">Watch my work</a><a class="btn ghost" href="#contact">Contact</a></div>
       </div>
       <div class="cv" id="cv"><div class="cvtrack" id="cvtrack"></div></div>
+      <div class="eb l"></div><div class="eb r"></div>
       <div class="cvnav"><button type="button" id="cvPrev">Prev</button><div class="cvdots" id="cvdots"></div><button type="button" id="cvNext">Next</button></div>
     </div>
   </div>
@@ -429,7 +434,7 @@ function setPlay(box, on) {
 }
 function refreshMedia() {
   document.querySelectorAll('[data-yt],[data-clip]').forEach((box) => {
-    const c = box.closest('.card');
+    const c = box.closest('.card,.cvc');
     setPlay(box, !!box._vis && !modalOpen && (!c || !!c._near));
   });
 }
@@ -704,7 +709,8 @@ addEventListener('scroll', () => $('toTop').classList.toggle('on', scrollY > inn
 (function () {
   const list = WORKS.slice(0, 12), n = list.length, tr = $('cvtrack'), cv = $('cv');
   const tag = (w) => { const f = FILTERS.find(([k]) => k !== 'todos' && w.keys.includes(k)); return f ? f[1] : ''; };
-  tr.innerHTML = list.map((w) => '<div class="cvc" data-i="' + WORKS.indexOf(w) + '"><img src="' + pic(w) + '" alt="" loading="lazy"><div class="cap"><b>' + esc(w.title) + '</b><i>' + esc(tag(w)) + '</i></div></div>').join('');
+  const media = (w) => { const d = w.ig ? '' : ((w.clip || w.file) ? ' data-clip="' + (w.clip || w.file) + '"' : ' data-yt="' + w.id + '"'); return '<div class="cvm"><div class="tmedia"' + d + '><img src="' + pic(w) + '" alt="" loading="lazy"></div></div>'; };
+  tr.innerHTML = list.map((w) => '<div class="cvc" data-i="' + WORKS.indexOf(w) + '">' + media(w) + '<div class="cap"><b>' + esc(w.title) + '</b><i>' + esc(tag(w)) + '</i></div></div>').join('');
   $('cvdots').innerHTML = list.map(() => '<span></span>').join('');
   const cards = [...tr.children], dots = [...$('cvdots').children];
   let cw = 290, gap = 310, total = gap * n, off = 0, speed = 0.45, vel = 0.45, target = null, hover = false, visible = true, last = 0;
@@ -714,14 +720,16 @@ addEventListener('scroll', () => $('toTop').classList.toggle('on', scrollY > inn
   }
   function draw() {
     const R = Math.max(innerWidth * 0.62, 700), half = total / 2;
-    let near = 0, nd = 1e9;
+    let near = 0, nd = 1e9, changed = false;
     cards.forEach((c, i) => {
       let x = ((i * gap + off) % total + total) % total; if (x > half) x -= total;
       const th = x / R, X = R * Math.sin(th), Z = R * (1 - Math.cos(th)) * 0.9;
       c.style.transform = 'translate3d(' + X + 'px,' + (Math.abs(th) * 6) + 'px,' + Z + 'px) rotateY(' + (-th) + 'rad)';
       c.style.opacity = Math.abs(x) > innerWidth * 0.75 ? 0 : 1;
       if (Math.abs(x) < nd) { nd = Math.abs(x); near = i; }
+      const nr = Math.abs(x) < cw * 1.7; if (nr !== c._near) { c._near = nr; changed = true; }
     });
+    if (changed) refreshMedia();
     dots.forEach((d, i) => d.classList.toggle('on', i === near));
   }
   function tick(t) {
@@ -743,7 +751,7 @@ addEventListener('scroll', () => $('toTop').classList.toggle('on', scrollY > inn
   cv.addEventListener('touchend', () => { sx = null; hover = false; setTimeout(() => { dragged = false; }, 50); });
   new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(cv);
   addEventListener('resize', () => { size(); draw(); });
-  size(); draw(); requestAnimationFrame(tick);
+  size(); draw(); observeMedia(); requestAnimationFrame(tick);
 })();
 
 /* loading cursor: mascot head while a click loads */
