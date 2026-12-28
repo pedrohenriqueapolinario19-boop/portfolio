@@ -141,7 +141,7 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
 .hchip{border:0;background:none;color:#8f8f8f;font-size:14px;padding:8px 0;cursor:pointer;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
 .hchip:hover{color:#fff}
 .hchip[aria-pressed=true]{color:#fff;border-bottom-color:#fff}
-.strip{position:relative;z-index:2;width:100vw;margin:16px 0 -24px calc(50% - 50vw);padding:24px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.strip{position:relative;z-index:2;width:100vw;margin:16px 0 -24px calc(50% - 50vw);padding:24px 0;overflow:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .strip::-webkit-scrollbar{display:none}
 .track{display:flex;gap:14px;width:max-content;padding:0 4vw}
 .tile{position:relative;flex:none;height:var(--th,380px);aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#161616;cursor:pointer;transition:scale .45s cubic-bezier(.2,.7,.2,1),translate .45s cubic-bezier(.2,.7,.2,1),opacity .45s,filter .45s}
@@ -243,6 +243,12 @@ section.herosec{padding:16px !important}
 @keyframes mblink{0%,38%,62%,100%{transform:scaleY(0)}48%,52%{transform:scaleY(1.05)}}
 body.mload,body.mload *{cursor:none!important}
 body.mload #mcur{opacity:1;transform:scale(1)}
+.light-about{background:#f4f4f2;color:#111}
+.light-about .ab{color:#3a3a3a}
+.light-about .masc{filter:brightness(0)}
+.light-about .proof.dk{border-top-color:#dcdcdc}.light-about .proof.dk b{color:#111}.light-about .proof.dk span{color:#777}
+.light-about .tlh{color:#777}.light-about .tl span{color:#333}
+.light-about .aph img{box-shadow:0 20px 50px rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
@@ -290,7 +296,7 @@ body.mload #mcur{opacity:1;transform:scale(1)}
   </div>
 </section>
 
-<section class="band dark gut tm" id="about">
+<section class="band gut tm light-about" id="about">
   <div class="deco-m" data-t="m3"></div>
   <div class="deco" data-t="D" style="right:0;bottom:-10px;width:170px;height:420px"></div>
   <div class="wrap about2">
@@ -502,11 +508,11 @@ function renderStrip() {
   track.innerHTML = list.map(({ w, i }, k) => tileHTML(w, i, 1, top3 ? k + 1 : 0)).join('');
   loopW = 0;
   if (top3) {
-    const avail = strip.clientWidth * 0.92 - 14 * (list.length - 1) - 40;
+    const avail = Math.min(document.querySelector('#highlights .wrap').clientWidth, strip.clientWidth - 40) - 14 * (list.length - 1) - 36;
     const sum = list.reduce((a, { w }) => a + (w.ig ? 9 / 16 : 16 / 9), 0);
     track.style.setProperty('--th', Math.min(380, avail / sum) + 'px');
   } else track.style.removeProperty('--th');
-  if (track.scrollWidth <= strip.clientWidth) { track.classList.add('center'); strip.scrollLeft = 0; }
+  track.classList.add('center'); strip.scrollLeft = 0;
   observeMedia(); refreshMedia();
 }
 $('hchips').addEventListener('click', (e) => { const b = e.target.closest('.hchip'); if (b) { hfilter = b.dataset.k; renderStrip(); setHash(topHash()); const a = $('hchips').querySelector('[aria-pressed=true]'); if (a) a.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); } });
@@ -527,7 +533,7 @@ $('track').addEventListener('keydown', (e) => { const t = e.target.closest('.til
     raf = requestAnimationFrame(tick);
   };
   strip.addEventListener('mousemove', (e) => {
-    if (!loopW && $('track').classList.contains('center')) return;
+    return;
     const r = strip.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, z = 0.42;
     let v = 0;
     if (x > 1 - z) v = (x - (1 - z)) / z; else if (x < z) v = -(z - x) / z;
