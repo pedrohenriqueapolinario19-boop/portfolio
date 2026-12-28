@@ -210,7 +210,9 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
 .tl span{display:flex;align-items:center;gap:8px;font-size:14px;color:#cfcfcf}
 .tl img{display:block;border-radius:6px}
 @media (max-width:800px){.about2{grid-template-columns:1fr;gap:32px}.aph{max-width:300px}}
-.hero2{position:relative;background:#141414;border-radius:28px;overflow:hidden;color:#fff;padding:clamp(56px,8vw,104px) 0 36px;isolation:isolate}
+.hero2{position:relative;background:#141414;border-radius:28px;overflow:hidden;color:#fff;padding:clamp(48px,7vh,96px) 0 32px;isolation:isolate;min-height:calc(100svh - 32px);display:flex;flex-direction:column;justify-content:space-between}
+.herowrap.full{max-width:none;padding:0}
+section.herosec{padding:16px !important}
 .hero2::before{content:"";position:absolute;inset:0;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");opacity:.13;mix-blend-mode:screen;pointer-events:none;z-index:3}
 .hero2::after{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.06),transparent 60%);pointer-events:none}
 .h2txt{text-align:center;padding:0 24px;position:relative;z-index:2}
@@ -218,9 +220,9 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
 .h2txt p{margin:22px auto 0;font-size:18px;color:#a8a8a8;max-width:520px}
 .h2btn{display:flex;gap:12px;justify-content:center;margin-top:28px;flex-wrap:wrap}
 .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.28)}
-.cv{position:relative;height:300px;margin-top:56px;perspective:1100px;z-index:2;touch-action:pan-y}
+.cv{position:relative;height:clamp(250px,32vh,330px);margin-top:40px;perspective:900px;perspective-origin:50% 40%;z-index:2;touch-action:pan-y}
 .cvtrack{position:absolute;inset:0;transform-style:preserve-3d}
-.cvc{position:absolute;left:50%;top:10px;width:300px;margin-left:-150px;background:#fff;border-radius:14px;padding:8px 8px 0;color:#111;cursor:pointer;transition:transform .7s cubic-bezier(.2,.7,.2,1),opacity .7s;will-change:transform;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.cvc{position:absolute;left:50%;top:10px;width:var(--cw,290px);margin-left:calc(var(--cw,290px) / -2);background:#fff;border-radius:14px;padding:8px 8px 0;color:#111;cursor:pointer;will-change:transform;backface-visibility:hidden;box-shadow:0 18px 40px rgba(0,0,0,.35)}
 .cvc img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:9px;background:#ddd}
 .cvc .cap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 4px 11px;font-size:13px}
 .cvc .cap b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -230,7 +232,7 @@ footer{background:#0b0b0b;color:#9a9a9a;padding:32px 5%;font-size:14px}
 .cvnav #cvPrev{background:#d9f27a}
 .cvdots{display:flex;gap:5px}.cvdots span{width:14px;height:2px;background:#555;border-radius:2px;transition:background .3s}.cvdots span.on{background:#d9f27a}
 .proof.dk{border-top-color:#2a2a2a;margin-top:26px;max-width:none}.proof.dk b{color:#fff}.proof.dk span{color:#8a8a8a}
-@media (max-width:600px){.cv{height:205px;margin-top:40px}.cvc{width:220px;margin-left:-110px}}
+@media (max-width:600px){.cv{height:205px;margin-top:32px}}
 #mcur{position:fixed;left:0;top:0;width:40px;height:47px;margin:-23px 0 0 -20px;pointer-events:none;z-index:9999;opacity:0;transform:scale(.6);transition:opacity .15s,transform .2s;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 3px 5px rgba(0,0,0,.35))}
 #mcur img{width:100%;height:100%;display:block}
 #mcur .lid{position:absolute;top:70%;width:16%;height:26%;background:#fff;border-radius:50%;transform:scaleY(0);transform-origin:50% 0;animation:mblink 1s infinite}
@@ -241,8 +243,8 @@ body.mload #mcur{opacity:1;transform:scale(1)}
 </head>
 <body>
 
-<section class="band" style="padding-top:24px;padding-bottom:72px">
-  <div class="wrap herowrap">
+<section class="band herosec">
+  <div class="wrap herowrap full">
     <div class="hero2" id="home">
       <div class="h2txt">
         <h1>Grab some popcorn and check out my work.</h1>
@@ -698,32 +700,50 @@ $('toTop').onclick = () => { scrollTo({ top: 0, behavior: 'smooth' }); setHash('
 addEventListener('scroll', () => $('toTop').classList.toggle('on', scrollY > innerHeight * 0.8), { passive: true });
 
 
-/* hero carousel */
+/* hero carousel: continuous right-to-left on the inside of a cylinder */
 (function () {
-  const list = WORKS.slice(0, 12), n = list.length, tr = $('cvtrack');
+  const list = WORKS.slice(0, 12), n = list.length, tr = $('cvtrack'), cv = $('cv');
   const tag = (w) => { const f = FILTERS.find(([k]) => k !== 'todos' && w.keys.includes(k)); return f ? f[1] : ''; };
-  tr.innerHTML = list.map((w, i) => '<div class="cvc" data-i="' + WORKS.indexOf(w) + '"><img src="' + pic(w) + '" alt="" loading="lazy"><div class="cap"><b>' + esc(w.title) + '</b><i>' + esc(tag(w)) + '</i></div></div>').join('');
+  tr.innerHTML = list.map((w) => '<div class="cvc" data-i="' + WORKS.indexOf(w) + '"><img src="' + pic(w) + '" alt="" loading="lazy"><div class="cap"><b>' + esc(w.title) + '</b><i>' + esc(tag(w)) + '</i></div></div>').join('');
   $('cvdots').innerHTML = list.map(() => '<span></span>').join('');
   const cards = [...tr.children], dots = [...$('cvdots').children];
-  let cur = 0, timer = 0;
-  function lay() {
-    const w = cards[0].offsetWidth, gap = w * 1.06;
-    cards.forEach((c, i) => {
-      let o = ((i - cur) % n + n) % n; if (o > n / 2) o -= n;
-      const a = Math.abs(o);
-      c.style.transform = 'translateX(' + (o * gap) + 'px) translateZ(' + (a * a * 14) + 'px) rotateY(' + (-o * 11) + 'deg) rotateZ(' + (o * 1.2) + 'deg)';
-      c.style.opacity = a > 3.5 ? 0 : 1; c.style.zIndex = 10 - Math.round(a); c.style.pointerEvents = a > 3.5 ? 'none' : '';
-    });
-    dots.forEach((d, i) => d.classList.toggle('on', i === cur));
+  let cw = 290, gap = 310, total = gap * n, off = 0, speed = 0.45, vel = 0.45, target = null, hover = false, visible = true, last = 0;
+  function size() {
+    cw = Math.max(200, Math.min(330, innerWidth * 0.19)); if (innerWidth < 600) cw = 210;
+    tr.style.setProperty('--cw', cw + 'px'); gap = cw + 22; total = gap * n;
   }
-  const go = (d) => { cur = (cur + d + n) % n; lay(); };
-  const auto = () => { clearInterval(timer); timer = setInterval(() => { if (!modalOpen && !document.hidden) go(1); }, 3800); };
-  $('cvPrev').onclick = () => { go(-1); auto(); }; $('cvNext').onclick = () => { go(1); auto(); };
-  tr.addEventListener('click', (e) => { const c = e.target.closest('.cvc'); if (c) openWork(WORKS[+c.dataset.i], 'work'); });
-  const cv = $('cv'); cv.addEventListener('mouseenter', () => clearInterval(timer)); cv.addEventListener('mouseleave', auto);
-  let sx = null; cv.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
-  cv.addEventListener('touchend', (e) => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 40) { go(dx < 0 ? 1 : -1); auto(); } sx = null; });
-  addEventListener('resize', lay); lay(); auto();
+  function draw() {
+    const R = Math.max(innerWidth * 0.62, 700), half = total / 2;
+    let near = 0, nd = 1e9;
+    cards.forEach((c, i) => {
+      let x = ((i * gap + off) % total + total) % total; if (x > half) x -= total;
+      const th = x / R, X = R * Math.sin(th), Z = R * (1 - Math.cos(th)) * 0.9;
+      c.style.transform = 'translate3d(' + X + 'px,' + (Math.abs(th) * 6) + 'px,' + Z + 'px) rotateY(' + (-th) + 'rad)';
+      c.style.opacity = Math.abs(x) > innerWidth * 0.75 ? 0 : 1;
+      if (Math.abs(x) < nd) { nd = Math.abs(x); near = i; }
+    });
+    dots.forEach((d, i) => d.classList.toggle('on', i === near));
+  }
+  function tick(t) {
+    const dt = Math.min(48, t - (last || t)) / 16.7; last = t;
+    if (visible && !modalOpen && !document.hidden) {
+      if (target !== null) { const d = target - off; off += d * 0.12 * dt; if (Math.abs(d) < 0.5) { off = target; target = null; } }
+      else { vel += ((hover ? 0.08 : speed) - vel) * 0.06 * dt; off -= vel * dt; }
+      draw();
+    }
+    requestAnimationFrame(tick);
+  }
+  const step = (d) => { const base = target !== null ? target : off; target = Math.round(base / gap) * gap - d * gap; };
+  $('cvPrev').onclick = () => step(-1); $('cvNext').onclick = () => step(1);
+  tr.addEventListener('click', (e) => { const c = e.target.closest('.cvc'); if (c && !dragged) openWork(WORKS[+c.dataset.i], 'work'); });
+  cv.addEventListener('mouseenter', () => { hover = true; }); cv.addEventListener('mouseleave', () => { hover = false; });
+  let sx = null, so = 0, dragged = false;
+  cv.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; so = off; target = null; dragged = false; hover = true; }, { passive: true });
+  cv.addEventListener('touchmove', (e) => { if (sx === null) return; const dx = e.touches[0].clientX - sx; if (Math.abs(dx) > 6) dragged = true; off = so + dx; }, { passive: true });
+  cv.addEventListener('touchend', () => { sx = null; hover = false; setTimeout(() => { dragged = false; }, 50); });
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; }).observe(cv);
+  addEventListener('resize', () => { size(); draw(); });
+  size(); draw(); requestAnimationFrame(tick);
 })();
 
 /* loading cursor: mascot head while a click loads */
