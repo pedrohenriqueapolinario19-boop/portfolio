@@ -21,13 +21,13 @@
       "desc": "Documentary edit: archive footage, maps and motion graphics."
     },
     {
-      "id": "l2XJvAm2yyU",
-      "title": "Pantons Squad",
+      "title": "Pantons Squad - Video test",
       "cat": "Vlog",
       "keys": [
         "vlogs"
       ],
-      "desc": "YouTube vlog edit with captions, sound design and fast pacing."
+      "desc": "YouTube vlog edit with captions, sound design and fast pacing.",
+      "id": "l2XJvAm2yyU"
     },
     {
       "title": "Agent got a Rolex from Rakai for Christmas - video test",
@@ -49,14 +49,14 @@
       "desc": "Brand manifesto animated with kinetic typography."
     },
     {
-      "id": "rTy4azdcMwc",
-      "clip": "danrique-cut.mp4",
-      "title": "Re-edit: Danrique",
+      "title": "Re-edit Minecraft Danrique",
       "cat": "Games · Minecraft",
       "keys": [
         "jogos"
       ],
-      "desc": "Minecraft video re-edited for tighter pacing and retention."
+      "desc": "Minecraft video re-edited for tighter pacing and retention.",
+      "id": "rTy4azdcMwc",
+      "clip": "danrique-cut.mp4"
     },
     {
       "id": "_LWMGw9bvYk",
