@@ -33,6 +33,8 @@ label{display:block;font-size:13px;color:#9a9a9a;margin:14px 0 6px}
 .row .t small{color:#8a8a8a}
 .row .n{font-weight:700;color:#fff;background:#5d0c17;border-radius:6px;padding:1px 7px;font-size:12px}
 .row button{padding:6px 10px;font-size:13px}
+.row{flex-wrap:wrap}
+@media (max-width:640px){.row .t{flex-basis:calc(100% - 140px)}}
 .chg{opacity:.5}
 .sortable-ghost{opacity:.35}
 .note{color:#8a8a8a;font-size:13px;margin:6px 0 14px}
@@ -89,6 +91,7 @@ h2{font-size:15px;margin:26px 0 10px;color:#bbb;font-weight:600}
       <p class="note">Arraste para mudar a ordem. Máximo de 3 por categoria.</p>
       <div class="list" id="blist"></div>
       <h2>Outros vídeos desta categoria</h2>
+      <p class="note">Arraste pelo ⠿ para mudar a ordem desta categoria no site (eles aparecem depois dos Best work).</p>
       <div class="list" id="bothers"></div>
     </section>
 
@@ -182,8 +185,11 @@ function render() {
   const top = (data.top[bcat] || []).filter(byKey);
   data.top[bcat] = top;
   $('blist').innerHTML = top.length ? top.map((k, i) => rowHTML(byKey(k), { drag: true, n: i + 1, btns: '<button data-rm="' + esc(k) + '">Tirar</button>' })).join('') : '<p class="note">Nenhum vídeo escolhido. Sem escolha, o site mostra os 3 primeiros desta categoria.</p>';
-  const others = data.works.filter((w) => w.keys.includes(bcat) && !top.includes(keyOf(w)));
-  $('bothers').innerHTML = others.length ? others.map((w) => rowHTML(w, { btns: '<button data-addtop="' + esc(keyOf(w)) + '"' + (top.length >= 3 ? ' disabled' : '') + '>+ Best work</button>' })).join('') : '<p class="note">Nenhum outro vídeo nesta categoria.</p>';
+  const ordB = data.order[bcat] || [];
+  const posB = (w) => { const p = ordB.indexOf(keyOf(w)); return p < 0 ? 1e4 + data.works.indexOf(w) : p; };
+  const others = data.works.filter((w) => w.keys.includes(bcat) && !top.includes(keyOf(w))).sort((a, b) => posB(a) - posB(b));
+  $('bothers').innerHTML = others.length ? others.map((w) => rowHTML(w, { drag: true, btns: '<button data-addtop="' + esc(keyOf(w)) + '"' + (top.length >= 3 ? ' disabled' : '') + '>+ Best work</button><button data-edit="' + esc(keyOf(w)) + '">Editar</button>' + (w.keys.length > 1 ? '<button data-uncat="' + esc(keyOf(w)) + '">Tirar desta categoria</button>' : '') + '<button data-del="' + esc(keyOf(w)) + '">Apagar do site</button>' })).join('') : '<p class="note">Nenhum outro vídeo nesta categoria.</p>';
+  if (others.length) sorts.push(Sortable.create($('bothers'), { handle: '.h', animation: 160, forceFallback: true, onEnd: () => { data.order[bcat] = [...$('bothers').children].map((r) => r.dataset.k); mark(); } }));
   if (top.length) sorts.push(Sortable.create($('blist'), { handle: '.h', animation: 160, forceFallback: true, onEnd: () => { data.top[bcat] = [...$('blist').children].map((r) => r.dataset.k); mark(); render(); } }));
   // all
   $('acats').innerHTML = [['all', 'Todos']].concat(CATS).map(([k, n]) => '<button data-ac="' + k + '" class="' + (k === acat ? 'on' : '') + '">' + n + '</button>').join('');
@@ -195,7 +201,7 @@ function render() {
     const pos = (w) => { const p = ord.indexOf(keyOf(w)); return p < 0 ? 1e4 + data.works.indexOf(w) : p; };
     alist.sort((a, b) => pos(a) - pos(b));
   }
-  $('alist').innerHTML = alist.length ? alist.map((w) => rowHTML(w, { drag: true, btns: '<button data-edit="' + esc(keyOf(w)) + '">Editar</button><button data-del="' + esc(keyOf(w)) + '">Apagar</button>' })).join('') : '<p class="note">Nenhum vídeo nesta categoria.</p>';
+  $('alist').innerHTML = alist.length ? alist.map((w) => rowHTML(w, { drag: true, btns: '<button data-edit="' + esc(keyOf(w)) + '">Editar</button><button data-del="' + esc(keyOf(w)) + '">Apagar do site</button>' })).join('') : '<p class="note">Nenhum vídeo nesta categoria.</p>';
   sorts.push(Sortable.create($('alist'), { handle: '.h', animation: 160, forceFallback: true, onEnd: () => {
     const order = [...$('alist').children].map((r) => r.dataset.k);
     if (acat === 'all') data.works.sort((a, b) => order.indexOf(keyOf(a)) - order.indexOf(keyOf(b)));
@@ -210,6 +216,12 @@ document.addEventListener('click', (e) => {
   if (t.dataset.tab) { document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b === t)); ['best', 'all', 'add'].forEach((x) => $('t-' + x).classList.toggle('hide', x !== t.dataset.tab)); if (t.dataset.tab === 'add' && !editing) resetForm(); }
   if (t.dataset.c) { bcat = t.dataset.c; render(); }
   if (t.dataset.ac) { acat = t.dataset.ac; render(); }
+  if (t.dataset.uncat) {
+    const w = data.works.find((x) => keyOf(x) === t.dataset.uncat);
+    w.keys = w.keys.filter((k) => k !== bcat);
+    data.order[bcat] = (data.order[bcat] || []).filter((k) => k !== keyOf(w));
+    mark(); render();
+  }
   if (t.dataset.rm) { data.top[bcat] = data.top[bcat].filter((k) => k !== t.dataset.rm); mark(); render(); }
   if (t.dataset.addtop) { (data.top[bcat] = data.top[bcat] || []).push(t.dataset.addtop); mark(); render(); }
   if (t.dataset.del) {
