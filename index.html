@@ -358,7 +358,8 @@ const WORKS = DATA.works;
 const CAR = WORKS.filter((w) => !w.ig);
 const FILTERS = [['todos', 'All'], ['motion', 'Motion Design'], ['documentario', 'Documentary'], ['truecrime', 'True Crime'], ['jogos', 'Gaming'], ['vlogs', 'Vlogs'], ['social', 'Social Media']];
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const pic = (w) => w.poster || thumb(w.id);
+const pic = (w) => w.poster || (w.drive ? (w.cover || 'https://drive.google.com/thumbnail?id=' + w.drive + '&sz=w1280') : thumb(w.id));
+const mAttr = (w) => (w.ig || (w.drive && !w.clip)) ? '' : ((w.clip || w.file) ? ' data-clip="' + (w.clip || w.file) + '"' : ' data-yt="' + w.id + '"');
 const thumb = (id) => 'https://i.ytimg.com/vi/' + id + '/maxresdefault.jpg';
 const fallback = "this.onerror=null;this.src='https://i.ytimg.com/vi/'+this.dataset.id+'/hqdefault.jpg'";
 const $ = (id) => document.getElementById(id);
@@ -441,7 +442,7 @@ function observeMedia() {
 /* highlights strip: filters, infinite loop, edge-hover scrolling */
 let hfilter = 'motion', loopW = 0;
 const TOP = DATA.top || {};
-const keyOf = (w) => w.ig || w.id || w.file;
+const keyOf = (w) => w.ig || w.id || w.drive || w.file;
 function topList(k) {
   const all = WORKS.map((w, i) => ({ w, i }));
   if (k === 'todos') {
@@ -457,8 +458,8 @@ const DESC = Object.fromEntries(WORKS.map((w) => [keyOf(w), w.desc || '']));
 function tileHTML(w, i, copy, n) {
   const media = w.ig
     ? (w.cover ? '<img src="' + w.cover + '" alt="" loading="lazy">' : '')
-    : '<img src="' + pic(w) + '" data-id="' + w.id + '"' + (w.poster ? '' : ' onerror="' + fallback + '"') + ' alt="" loading="lazy">';
-  const data = w.ig ? '' : ((w.clip || w.file) ? ' data-clip="' + (w.clip || w.file) + '"' : ' data-yt="' + w.id + '"');
+    : '<img src="' + pic(w) + '" data-id="' + w.id + '"' + (w.poster || w.drive ? '' : ' onerror="' + fallback + '"') + ' alt="" loading="lazy">';
+  const data = mAttr(w);
   const d = DESC[keyOf(w)] || '';
   return '<div class="tile' + (w.ig ? ' v' : '') + '" role="button" tabindex="' + (copy === 1 ? 0 : -1) + '" data-i="' + i + '" data-copy="' + copy + '" aria-label="Watch ' + esc(w.title) + '"' + (copy === 1 ? '' : ' aria-hidden="true"') + '><div class="tmedia"' + data + '>' + media + '</div><div class="ttag">' + (n ? '<span class="tnum">' + String(n).padStart(2, '0') + '</span>' : '') + '<span class="tg">' + esc(w.cat) + '</span><span class="tt"><b>' + esc(w.title) + '</b>' + (d ? ' · ' + esc(d) : '') + '</span></div></div>';
 }
@@ -513,13 +514,15 @@ renderStrip();
 function card(w, i) {
   const media = w.ig
     ? (w.cover ? '<img src="' + w.cover + '" alt="" loading="lazy">' : '') + '<span class="igtag">' + (w.igp ? 'Post' : 'Reels') + '</span>'
-    : '<img src="' + pic(w) + '" data-id="' + w.id + '"' + (w.poster ? '' : ' onerror="' + fallback + '"') + ' alt="" loading="lazy">';
-  const data = w.ig ? '' : ((w.clip || w.file) ? ' data-clip="' + (w.clip || w.file) + '"' : ' data-yt="' + w.id + '"');
+    : '<img src="' + pic(w) + '" data-id="' + w.id + '"' + (w.poster || w.drive ? '' : ' onerror="' + fallback + '"') + ' alt="" loading="lazy">';
+  const data = mAttr(w);
   return '<div class="work" role="button" tabindex="0" data-i="' + i + '" aria-label="Watch ' + esc(w.title) + '"><div class="thumb' + (w.ig ? ' v' : '') + '"' + data + '>' + media + '</div><div class="t">' + esc(w.title) + '</div><div class="c">' + esc(w.cat) + '</div></div>';
 }
 function renderGrid() {
   $('chips').innerHTML = FILTERS.map(([k, l]) => '<button class="chip" data-k="' + k + '" aria-pressed="' + (k === filter) + '">' + l + '</button>').join('');
   const list = WORKS.map((w, i) => ({ w, i })).filter((o) => filter === 'todos' || o.w.keys.includes(filter));
+  const ord = (DATA.order || {})[filter];
+  if (ord) { const pos = (o) => { const p = ord.indexOf(keyOf(o.w)); return p < 0 ? 1e4 + o.i : p; }; list.sort((a, b) => pos(a) - pos(b)); }
   const yt = list.filter((o) => !o.w.ig), ig = list.filter((o) => o.w.ig);
   let html = '';
   if (yt.length) html += '<div class="grid">' + yt.map((o) => card(o.w, o.i)).join('') + '</div>';
@@ -586,10 +589,12 @@ function openWork(w, ctx) {
     ? '<video src="' + w.file + '" poster="' + w.poster + '" controls controlslist="nodownload noplaybackrate" disablepictureinpicture autoplay playsinline oncontextmenu="return false"></video>'
     : w.clip
     ? '<video src="' + w.clip + '" controls autoplay muted loop playsinline></video><div class="hl">You\'re watching the best parts of this video</div>'
+    : w.drive
+    ? '<iframe src="https://drive.google.com/file/d/' + w.drive + '/preview" title="' + esc(w.title) + '" allow="autoplay; fullscreen" allowfullscreen></iframe>'
     : w.ig
     ? '<iframe src="https://www.instagram.com/' + (w.igp ? 'p/' : 'reel/') + w.ig + '/embed/" title="' + esc(w.title) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen scrolling="no"></iframe>'
     : '';
-  if (!w.clip && !w.ig && !w.file) mountYP(w);
+  if (!w.clip && !w.ig && !w.file && !w.drive) mountYP(w);
   if (!w.ig) addWM();
   hashBeforeVideo = vctx === 'top' ? topHash() : filterHash();
   setHash((vctx === 'top' ? topHash() : (FSLUG[filter] ? filterHash() : '#work/all')) + '/' + slugOf(w));
@@ -678,7 +683,7 @@ addEventListener('scroll', () => $('toTop').classList.toggle('on', scrollY > inn
 (function () {
   const list = WORKS.slice(0, 12), n = list.length, tr = $('cvtrack'), cv = $('cv');
   const tag = (w) => { const f = FILTERS.find(([k]) => k !== 'todos' && w.keys.includes(k)); return f ? f[1] : ''; };
-  const media = (w) => { const d = w.ig ? '' : ((w.clip || w.file) ? ' data-clip="' + (w.clip || w.file) + '"' : ' data-yt="' + w.id + '"'); return '<div class="cvm"><div class="tmedia"' + d + '><img src="' + pic(w) + '" alt="" loading="lazy"></div></div>'; };
+  const media = (w) => { const d = mAttr(w); return '<div class="cvm"><div class="tmedia"' + d + '><img src="' + pic(w) + '" alt="" loading="lazy"></div></div>'; };
   tr.innerHTML = list.map((w) => '<div class="cvc" data-i="' + WORKS.indexOf(w) + '">' + media(w) + '<div class="cap"><b>' + esc(w.title) + '</b><i>' + esc(tag(w)) + '</i></div></div>').join('');
   const cards = [...tr.children];
   let cw = 290, gap = 310, total = gap * n, off = 0, speed = 0.45, vel = 0.45, target = null, hover = false, visible = true, last = 0;

@@ -93,15 +93,16 @@ h2{font-size:15px;margin:26px 0 10px;color:#bbb;font-weight:600}
     </section>
 
     <section id="t-all" class="hide">
-      <p class="note">Arraste pelo ⠿ para mudar a ordem em que aparecem no site.</p>
+      <div class="cats" id="acats"></div>
+      <p class="note" id="anote">Arraste pelo ⠿ para mudar a ordem em que aparecem no site.</p>
       <div class="list" id="alist"></div>
     </section>
 
     <section id="t-add" class="hide">
       <div class="box">
         <h2 id="ftitle" style="margin-top:0">Adicionar vídeo</h2>
-        <label>Link do YouTube ou do Instagram</label>
-        <input id="f-url" placeholder="https://youtu.be/… ou https://www.instagram.com/reel/…">
+        <label>Link do YouTube, Instagram ou Google Drive</label>
+        <input id="f-url" placeholder="https://youtu.be/…  ·  instagram.com/reel/…  ·  drive.google.com/file/d/…">
         <label>Título</label>
         <input id="f-title" placeholder="Ex.: Pantons Squad">
         <label>Etiqueta (aparece em cima do card)</label>
@@ -110,7 +111,8 @@ h2{font-size:15px;margin:26px 0 10px;color:#bbb;font-weight:600}
         <div class="checks" id="f-keys"></div>
         <label>Descrição curta (em inglês)</label>
         <textarea id="f-desc" placeholder="Ex.: YouTube vlog edit with captions and fast pacing."></textarea>
-        <label>Capa (obrigatória para Instagram; no YouTube é opcional)</label>
+        <label>Capa (obrigatória para Instagram; opcional para YouTube e Drive)</label>
+        <p class="note" style="margin:0 0 6px">No Drive, o vídeo precisa estar como "Qualquer pessoa com o link pode ver".</p>
         <input id="f-cover" type="file" accept="image/*">
         <img id="f-prev" class="prev" alt="">
         <div class="actions">
@@ -129,8 +131,8 @@ const OWNER = 'pedrohenriqueapolinario19-boop', REPO = 'portfolio', BRANCH = 'ma
 const CATS = [['motion', 'Motion Design'], ['documentario', 'Documentary'], ['truecrime', 'True Crime'], ['jogos', 'Gaming'], ['vlogs', 'Vlogs'], ['social', 'Social Media']];
 const $ = (id) => document.getElementById(id);
 const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const keyOf = (w) => w.ig || w.id || w.file;
-let token = '', data = null, sha = '', dirty = false, bcat = 'motion', editing = null, pendingCovers = {}, newCover = null;
+const keyOf = (w) => w.ig || w.id || w.drive || w.file;
+let token = '', data = null, sha = '', dirty = false, bcat = 'motion', acat = 'all', editing = null, pendingCovers = {}, newCover = null;
 
 const b64enc = (str) => btoa(unescape(encodeURIComponent(str)));
 const b64dec = (b) => decodeURIComponent(escape(atob(b.replace(/\n/g, ''))));
@@ -145,14 +147,14 @@ async function gh(path, opts = {}) {
 }
 function setMsg(t, cls) { const m = $('msg'); m.textContent = t; m.className = 'msg ' + (cls || ''); }
 function mark() { dirty = true; $('save').disabled = false; setMsg('Alterações não salvas'); }
-const thumb = (w) => pendingCovers[keyOf(w)] || (w.cover || w.poster ? (w.cover || w.poster) : (w.id ? 'https://i.ytimg.com/vi/' + w.id + '/hqdefault.jpg' : ''));
+const thumb = (w) => pendingCovers[keyOf(w)] || (w.cover || w.poster ? (w.cover || w.poster) : w.drive ? 'https://drive.google.com/thumbnail?id=' + w.drive + '&sz=w400' : (w.id ? 'https://i.ytimg.com/vi/' + w.id + '/hqdefault.jpg' : ''));
 const catNames = (w) => w.keys.map((k) => (CATS.find((c) => c[0] === k) || [k, k])[1]).join(', ');
 
 async function load() {
   try {
     const f = await gh('works.json');
     sha = f.sha; data = JSON.parse(b64dec(f.content));
-    data.top = data.top || {};
+    data.top = data.top || {}; data.order = data.order || {};
     localStorage.setItem('gh_token', token);
     $('login').classList.add('hide'); $('app').classList.remove('hide');
     render();
@@ -182,10 +184,24 @@ function render() {
   $('blist').innerHTML = top.length ? top.map((k, i) => rowHTML(byKey(k), { drag: true, n: i + 1, btns: '<button data-rm="' + esc(k) + '">Tirar</button>' })).join('') : '<p class="note">Nenhum vídeo escolhido. Sem escolha, o site mostra os 3 primeiros desta categoria.</p>';
   const others = data.works.filter((w) => w.keys.includes(bcat) && !top.includes(keyOf(w)));
   $('bothers').innerHTML = others.length ? others.map((w) => rowHTML(w, { btns: '<button data-addtop="' + esc(keyOf(w)) + '"' + (top.length >= 3 ? ' disabled' : '') + '>+ Best work</button>' })).join('') : '<p class="note">Nenhum outro vídeo nesta categoria.</p>';
-  if (top.length) sorts.push(Sortable.create($('blist'), { handle: '.h', animation: 160, onEnd: () => { data.top[bcat] = [...$('blist').children].map((r) => r.dataset.k); mark(); render(); } }));
+  if (top.length) sorts.push(Sortable.create($('blist'), { handle: '.h', animation: 160, forceFallback: true, onEnd: () => { data.top[bcat] = [...$('blist').children].map((r) => r.dataset.k); mark(); render(); } }));
   // all
-  $('alist').innerHTML = data.works.map((w) => rowHTML(w, { drag: true, btns: '<button data-edit="' + esc(keyOf(w)) + '">Editar</button><button data-del="' + esc(keyOf(w)) + '">Apagar</button>' })).join('');
-  sorts.push(Sortable.create($('alist'), { handle: '.h', animation: 160, onEnd: () => { const order = [...$('alist').children].map((r) => r.dataset.k); data.works.sort((a, b) => order.indexOf(keyOf(a)) - order.indexOf(keyOf(b))); mark(); } }));
+  $('acats').innerHTML = [['all', 'Todos']].concat(CATS).map(([k, n]) => '<button data-ac="' + k + '" class="' + (k === acat ? 'on' : '') + '">' + n + '</button>').join('');
+  $('anote').textContent = acat === 'all' ? 'Arraste pelo ⠿ para mudar a ordem geral (aba All do site e carrossel do topo).' : 'Arraste pelo ⠿ para mudar a ordem só desta categoria no site.';
+  let alist = data.works.slice();
+  if (acat !== 'all') {
+    alist = alist.filter((w) => w.keys.includes(acat));
+    const ord = data.order[acat] || [];
+    const pos = (w) => { const p = ord.indexOf(keyOf(w)); return p < 0 ? 1e4 + data.works.indexOf(w) : p; };
+    alist.sort((a, b) => pos(a) - pos(b));
+  }
+  $('alist').innerHTML = alist.length ? alist.map((w) => rowHTML(w, { drag: true, btns: '<button data-edit="' + esc(keyOf(w)) + '">Editar</button><button data-del="' + esc(keyOf(w)) + '">Apagar</button>' })).join('') : '<p class="note">Nenhum vídeo nesta categoria.</p>';
+  sorts.push(Sortable.create($('alist'), { handle: '.h', animation: 160, forceFallback: true, onEnd: () => {
+    const order = [...$('alist').children].map((r) => r.dataset.k);
+    if (acat === 'all') data.works.sort((a, b) => order.indexOf(keyOf(a)) - order.indexOf(keyOf(b)));
+    else data.order[acat] = order;
+    mark();
+  } }));
   $('f-keys').innerHTML = CATS.map(([k, n]) => '<label><input type="checkbox" value="' + k + '">' + n + '</label>').join('');
 }
 
@@ -193,6 +209,7 @@ document.addEventListener('click', (e) => {
   const t = e.target;
   if (t.dataset.tab) { document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b === t)); ['best', 'all', 'add'].forEach((x) => $('t-' + x).classList.toggle('hide', x !== t.dataset.tab)); if (t.dataset.tab === 'add' && !editing) resetForm(); }
   if (t.dataset.c) { bcat = t.dataset.c; render(); }
+  if (t.dataset.ac) { acat = t.dataset.ac; render(); }
   if (t.dataset.rm) { data.top[bcat] = data.top[bcat].filter((k) => k !== t.dataset.rm); mark(); render(); }
   if (t.dataset.addtop) { (data.top[bcat] = data.top[bcat] || []).push(t.dataset.addtop); mark(); render(); }
   if (t.dataset.del) {
@@ -200,6 +217,7 @@ document.addEventListener('click', (e) => {
     if (!confirm('Apagar "' + w.title + '" do site?')) return;
     data.works = data.works.filter((x) => x !== w);
     Object.keys(data.top).forEach((c) => { data.top[c] = data.top[c].filter((k) => k !== keyOf(w)); });
+    Object.keys(data.order).forEach((c) => { data.order[c] = data.order[c].filter((k) => k !== keyOf(w)); });
     mark(); render();
   }
   if (t.dataset.edit) { editing = data.works.find((x) => keyOf(x) === t.dataset.edit); fillForm(editing); document.querySelector('[data-tab=add]').click(); }
@@ -209,6 +227,8 @@ function parseURL(u) {
   u = (u || '').trim();
   let m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/);
   if (m) return { id: m[1] };
+  m = u.match(/drive\.google\.com\/(?:file\/d\/|open\?(?:.*&)?id=|uc\?(?:.*&)?id=)([A-Za-z0-9_-]{20,})/);
+  if (m) return { drive: m[1] };
   m = u.match(/instagram\.com\/(reels?|p|tv)\/([A-Za-z0-9_-]+)/);
   if (m) return { ig: m[2], igp: m[1] === 'p' };
   return null;
@@ -223,7 +243,7 @@ function resetForm() {
 }
 function fillForm(w) {
   resetForm(); editing = w;
-  $('f-url').value = w.ig ? 'https://www.instagram.com/' + (w.igp ? 'p' : 'reel') + '/' + w.ig + '/' : (w.id ? 'https://youtu.be/' + w.id : w.file || '');
+  $('f-url').value = w.ig ? 'https://www.instagram.com/' + (w.igp ? 'p' : 'reel') + '/' + w.ig + '/' : w.drive ? 'https://drive.google.com/file/d/' + w.drive + '/view' : (w.id ? 'https://youtu.be/' + w.id : w.file || '');
   $('f-url').disabled = !!w.file;
   $('f-title').value = w.title || ''; $('f-cat').value = w.cat || ''; $('f-desc').value = w.desc || '';
   document.querySelectorAll('#f-keys input').forEach((c) => { c.checked = w.keys.includes(c.value); });
@@ -249,8 +269,8 @@ $('f-ok').onclick = () => {
   let w = editing ? { ...editing } : {};
   if (!editing || !editing.file) {
     const p = parseURL($('f-url').value);
-    if (!p) { fm.textContent = 'Link inválido. Use um link do YouTube ou do Instagram.'; return; }
-    delete w.id; delete w.ig; delete w.igp; delete w.clip;
+    if (!p) { fm.textContent = 'Link inválido. Use um link do YouTube, Instagram ou Google Drive.'; return; }
+    delete w.id; delete w.ig; delete w.igp; delete w.clip; delete w.drive;
     Object.assign(w, p); if (editing && editing.clip && p.id === editing.id) w.clip = editing.clip;
     if (!w.igp) delete w.igp;
   }
@@ -264,7 +284,7 @@ $('f-ok').onclick = () => {
   if (editing) {
     const old = keyOf(editing);
     data.works[data.works.indexOf(editing)] = w;
-    if (old !== k) Object.keys(data.top).forEach((c) => { data.top[c] = data.top[c].map((x) => (x === old ? k : x)); });
+    if (old !== k) [data.top, data.order].forEach((m) => Object.keys(m).forEach((c) => { m[c] = m[c].map((x) => (x === old ? k : x)); }));
     Object.keys(data.top).forEach((c) => { if (!keys.includes(c)) data.top[c] = (data.top[c] || []).filter((x) => x !== k); });
   } else data.works.unshift(w);
   mark(); render(); resetForm();
