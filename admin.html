@@ -129,6 +129,7 @@ h2{font-size:15px;margin:26px 0 10px;color:#bbb;font-weight:600}
 </div>
 
 <script src="sortable.min.js"></script>
+<script src="videos.js"></script>
 <script>
 const OWNER = 'pedrohenriqueapolinario19-boop', REPO = 'portfolio', BRANCH = 'main';
 const CATS = [['motion', 'Motion Design'], ['documentario', 'Documentary'], ['truecrime', 'True Crime'], ['jogos', 'Gaming'], ['vlogs', 'Vlogs'], ['social', 'Social Media']];
@@ -158,6 +159,7 @@ async function load() {
     const f = await gh('works.json');
     sha = f.sha; data = JSON.parse(b64dec(f.content));
     data.top = data.top || {}; data.order = data.order || {};
+    try { juntarVideos(data, await (await fetch('/api/videos', { cache: 'no-store' })).json()); } catch (e) { /* sem os vídeos do site privado */ }
     localStorage.setItem('gh_token', token);
     $('login').classList.add('hide'); $('app').classList.remove('hide');
     render();
@@ -228,6 +230,7 @@ document.addEventListener('click', (e) => {
     const w = data.works.find((x) => keyOf(x) === t.dataset.del);
     if (!confirm('Apagar "' + w.title + '" do site?')) return;
     data.works = data.works.filter((x) => x !== w);
+    if (w.src) (data.hidden = data.hidden || []).push(w.src); // veio do site privado: não volta sozinho
     Object.keys(data.top).forEach((c) => { data.top[c] = data.top[c].filter((k) => k !== keyOf(w)); });
     Object.keys(data.order).forEach((c) => { data.order[c] = data.order[c].filter((k) => k !== keyOf(w)); });
     mark(); render();

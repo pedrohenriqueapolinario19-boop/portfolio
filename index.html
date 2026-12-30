@@ -351,9 +351,15 @@ body.mload #mcur{opacity:1;transform:scale(1)}
   </div>
 </div>
 
+<script src="videos.js"></script>
 <script>
 {
 const DATA = (() => { try { const x = new XMLHttpRequest(); x.open('GET', 'works.json?v=' + Date.now(), false); x.send(); if (x.status === 200) return JSON.parse(x.responseText); } catch (e) {} return { works: [], top: {} }; })();
+// vídeos publicados pelo site privado
+try {
+  const x = new XMLHttpRequest(); x.open('GET', '/api/videos', false); x.send();
+  if (x.status === 200) juntarVideos(DATA, JSON.parse(x.responseText));
+} catch (e) {}
 const WORKS = DATA.works;
 const CAR = WORKS.filter((w) => !w.ig);
 const FILTERS = [['todos', 'All'], ['motion', 'Motion Design'], ['documentario', 'Documentary'], ['truecrime', 'True Crime'], ['jogos', 'Gaming'], ['vlogs', 'Vlogs'], ['social', 'Social Media']];
