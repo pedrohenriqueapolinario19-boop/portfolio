@@ -281,7 +281,7 @@ $('f-ok').onclick = () => {
   let w = editing ? { ...editing } : {};
   if (!editing || !editing.file) {
     const p = parseURL($('f-url').value);
-    if (!p) { fm.textContent = 'Link inválido. Use um link do YouTube, Instagram ou Google Drive.'; return; }
+    if (!p) { fm.textContent = /drive\.google\.com\/drive\/folders/.test($('f-url').value) ? 'Esse é o link de uma PASTA do Drive. Abra a pasta, clique com o botão direito no vídeo → Compartilhar → Copiar link, e cole aqui.' : 'Link inválido. Use um link do YouTube, Instagram ou Google Drive.'; return; }
     delete w.id; delete w.ig; delete w.igp; delete w.clip; delete w.drive;
     Object.assign(w, p); if (editing && editing.clip && p.id === editing.id) w.clip = editing.clip;
     if (!w.igp) delete w.igp;
