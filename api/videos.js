@@ -20,12 +20,12 @@ function csv(texto) {
   return linhas;
 }
 
-function video([titulo, link, cat, src]) {
+function video([titulo, link, cat, src, capa]) {
   if (!titulo || !link || !CATS[cat] || !src) return null;
   const yt = link.match(/^https:\/\/(?:www\.|m\.)?(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
   const drive = link.match(/^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]{20,})/);
   if (!yt && !drive) return null;
-  return Object.assign(yt ? { id: yt[1] } : { drive: drive[1] }, { title: titulo.replace(/[<>"]/g, ''), cat: CATS[cat], keys: [cat], desc: '', src });
+  return Object.assign(yt ? { id: yt[1] } : { drive: drive[1] }, { title: titulo.replace(/[<>"]/g, ''), cat: CATS[cat], keys: [cat], desc: '', src }, /^https:\/\/drive\.google\.com\/thumbnail\?id=[\w-]+&sz=w\d+$/.test(capa || '') ? { poster: capa, capaSrc: capa } : {});
 }
 
 module.exports = async (req, res) => {

@@ -295,6 +295,7 @@ $('f-ok').onclick = () => {
   if (data.works.some((x) => keyOf(x) === k && x !== editing)) { fm.textContent = 'Esse vídeo já está no site.'; return; }
   if (w.ig && !newCover && !w.cover) { fm.textContent = 'Vídeos do Instagram precisam de uma capa.'; return; }
   w.title = title; w.cat = $('f-cat').value.trim() || (w.ig ? 'Reels · Instagram' : ''); w.keys = keys; w.desc = $('f-desc').value.trim();
+  if (newCover && w.src) delete w.poster; // a capa nova vale mais que a do site privado
   if (newCover) { const path = 'covers/' + k.replace(/[^A-Za-z0-9_-]/g, '_') + '.jpg'; pendingCovers[k] = newCover; w[w.file || w.clip ? 'poster' : 'cover'] = path; }
   if (editing) {
     const old = keyOf(editing);

@@ -7,10 +7,15 @@ function juntarVideos(data, r) {
   data.works = data.works.filter((w) => !w.src || porSrc.has(w.src));
   data.works.forEach((w) => {
     const v = w.src && porSrc.get(w.src);
-    if (!v || chaveDe(w) === chaveDe(v)) return;
+    if (!v) return;
+    // capa escolhida no site privado; uma capa trocada no /admin só muda se lá escolherem outra
+    if (v.capaSrc && w.capaSrc !== v.capaSrc) { w.poster = v.capaSrc; w.capaSrc = v.capaSrc; }
+    else if (!v.capaSrc && w.capaSrc) { if (w.poster === w.capaSrc) delete w.poster; delete w.capaSrc; }
+    if (chaveDe(w) === chaveDe(v)) return;
     const antes = chaveDe(w);
     ['id', 'drive', 'ig', 'igp', 'clip', 'file', 'poster', 'cover'].forEach((c) => delete w[c]);
     if (v.id) w.id = v.id; else w.drive = v.drive;
+    if (w.capaSrc) w.poster = w.capaSrc;
     [data.top, data.order].forEach((m) => Object.keys(m || {}).forEach((c) => { m[c] = m[c].map((k) => (k === antes ? chaveDe(w) : k)); }));
   });
   r.works.forEach((v) => {
