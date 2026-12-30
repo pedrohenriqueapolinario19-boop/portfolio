@@ -1,0 +1,238 @@
+{
+  "works": [
+    {
+      "file": "kyiv.mp4",
+      "poster": "covers/kyiv_mp4.jpg",
+      "title": "The Battle of Kyiv",
+      "cat": "Documentary · Editing & Motion Design",
+      "keys": [
+        "documentario"
+      ],
+      "desc": "War documentary: animated maps, archive footage and motion graphics."
+    },
+    {
+      "id": "Sb8AkDf8T4w",
+      "clip": "nestle-cut.mp4",
+      "title": "Nestlé: Promises vs. Records",
+      "cat": "Editing & Motion Design [first 5 minutes]",
+      "keys": [
+        "documentario"
+      ],
+      "desc": "Documentary edit: archive footage, maps and motion graphics."
+    },
+    {
+      "id": "l2XJvAm2yyU",
+      "title": "Pantons Squad",
+      "cat": "Vlog",
+      "keys": [
+        "vlogs"
+      ],
+      "desc": "YouTube vlog edit with captions, sound design and fast pacing."
+    },
+    {
+      "id": "4PCwBkKmYl8",
+      "title": "Aprovatório",
+      "cat": "Brand Manifesto",
+      "keys": [
+        "motion"
+      ],
+      "desc": "Brand manifesto animated with kinetic typography."
+    },
+    {
+      "id": "rTy4azdcMwc",
+      "clip": "danrique-cut.mp4",
+      "title": "Re-edit: Danrique",
+      "cat": "Games · Minecraft",
+      "keys": [
+        "jogos"
+      ],
+      "desc": "Minecraft video re-edited for tighter pacing and retention."
+    },
+    {
+      "id": "_LWMGw9bvYk",
+      "title": "Jardim Park",
+      "cat": "Brand Film",
+      "keys": [
+        "motion"
+      ],
+      "desc": "Brand film with illustrated motion design."
+    },
+    {
+      "id": "vYV0uatun04",
+      "title": "My Smart Clinic",
+      "cat": "Brand Manifesto",
+      "keys": [
+        "motion"
+      ],
+      "desc": "Brand manifesto animated with kinetic typography."
+    },
+    {
+      "id": "1l6jf6TuTI0",
+      "clip": "bodycam-cut.mp4",
+      "poster": "covers/1l6jf6TuTI0.jpg",
+      "title": "Bodycam Edit",
+      "cat": "True Crime · Bodycam",
+      "keys": [
+        "truecrime"
+      ],
+      "desc": "True crime bodycam edit: hook, captions and censor effects."
+    },
+    {
+      "id": "SJJN7W3aOfc",
+      "title": "Cativa",
+      "cat": "Logo Animation",
+      "keys": [
+        "motion"
+      ],
+      "desc": "Logo animation."
+    },
+    {
+      "id": "IPSOODvNEzU",
+      "title": "Tati Cardinot",
+      "cat": "Brand Manifesto",
+      "keys": [
+        "motion"
+      ],
+      "desc": "Brand manifesto animated with kinetic typography."
+    },
+    {
+      "id": "6tSj72DhkpM",
+      "title": "Dr. Luciana",
+      "cat": "Brand Manifesto",
+      "keys": [
+        "motion"
+      ],
+      "desc": "Brand manifesto animated with kinetic typography."
+    },
+    {
+      "id": "udHONf-xYSk",
+      "title": "Tarcylio Esdras",
+      "cat": "Brand Manifesto",
+      "keys": [
+        "motion"
+      ],
+      "desc": "Brand manifesto animated with kinetic typography."
+    },
+    {
+      "ig": "DDzlQGbRiBY",
+      "cover": "covers/DDzlQGbRiBY.jpg",
+      "title": "Political Logo Animation",
+      "cat": "Reels · Instagram",
+      "keys": [
+        "social"
+      ],
+      "desc": "Logo animation for Instagram Reels."
+    },
+    {
+      "ig": "C6Bmyf2ubU7",
+      "cover": "covers/C6Bmyf2ubU7.jpg",
+      "title": "Tiradentes",
+      "cat": "Reels · Instagram",
+      "keys": [
+        "social"
+      ],
+      "desc": "Commemorative Reel for a political page."
+    },
+    {
+      "ig": "DIrQAV1pz_6",
+      "cover": "covers/DIrQAV1pz_6.jpg",
+      "title": "Easter",
+      "cat": "Reels · Instagram",
+      "keys": [
+        "social"
+      ],
+      "desc": "Easter Reel for a political page."
+    },
+    {
+      "ig": "DD2qcxiSfTJ",
+      "igp": true,
+      "cover": "covers/DD2qcxiSfTJ.jpg",
+      "title": "Diz!",
+      "cat": "Post · Instagram",
+      "keys": [
+        "social"
+      ],
+      "desc": "Instagram post for a political campaign."
+    },
+    {
+      "ig": "C760SlJiOjU",
+      "cover": "covers/C760SlJiOjU.jpg",
+      "title": "Weekend Mega Deals",
+      "cat": "Motion · Cerejeira Supermarkets",
+      "keys": [
+        "motion",
+        "social"
+      ],
+      "desc": "Motion graphics for a supermarket campaign."
+    },
+    {
+      "ig": "C8N6LJ4hJuX",
+      "cover": "covers/C8N6LJ4hJuX.jpg",
+      "title": "Arraiá Deals",
+      "cat": "Motion · Cerejeira Supermarkets",
+      "keys": [
+        "motion",
+        "social"
+      ],
+      "desc": "Motion graphics for a supermarket campaign."
+    },
+    {
+      "ig": "C8xoJ4iy_pj",
+      "cover": "covers/C8xoJ4iy_pj.jpg",
+      "title": "Operation Month-End",
+      "cat": "Motion · Cerejeira Supermarkets",
+      "keys": [
+        "motion",
+        "social"
+      ],
+      "desc": "Motion graphics for a supermarket campaign."
+    },
+    {
+      "ig": "C3Lm3uwvPom",
+      "cover": "covers/C3Lm3uwvPom.jpg",
+      "title": "Carnival Deals Block",
+      "cat": "Motion · Cerejeira Supermarkets",
+      "keys": [
+        "motion",
+        "social"
+      ],
+      "desc": "Motion graphics for a supermarket campaign."
+    },
+    {
+      "ig": "C1mevrUOIkQ",
+      "cover": "covers/C1mevrUOIkQ.jpg",
+      "title": "Prize Show",
+      "cat": "Motion · Cerejeira Supermarkets",
+      "keys": [
+        "motion",
+        "social"
+      ],
+      "desc": "Motion graphics for a supermarket campaign."
+    }
+  ],
+  "top": {
+    "motion": [
+      "4PCwBkKmYl8",
+      "_LWMGw9bvYk",
+      "vYV0uatun04"
+    ],
+    "documentario": [
+      "kyiv.mp4",
+      "Sb8AkDf8T4w"
+    ],
+    "truecrime": [
+      "1l6jf6TuTI0"
+    ],
+    "jogos": [
+      "rTy4azdcMwc"
+    ],
+    "vlogs": [
+      "l2XJvAm2yyU"
+    ],
+    "social": [
+      "DDzlQGbRiBY",
+      "C6Bmyf2ubU7",
+      "DD2qcxiSfTJ"
+    ]
+  }
+}

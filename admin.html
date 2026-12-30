@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Portfólio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0f0f0f;color:#eee;font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:14px 20px;background:rgba(15,15,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid #222}
+.top h1{font-size:16px;margin:0;font-weight:600;flex:1}
+.wrap{max-width:900px;margin:0 auto;padding:22px 20px 80px}
+button,.btn{font:inherit;border:1px solid #333;background:#1a1a1a;color:#eee;border-radius:10px;padding:9px 14px;cursor:pointer}
+button:hover{border-color:#555}
+.pri{background:#5d0c17;border-color:#5d0c17;color:#fff}
+.pri:disabled{opacity:.4;cursor:default}
+.ghost{background:transparent}
+input,textarea,select{font:inherit;width:100%;background:#161616;border:1px solid #2c2c2c;color:#eee;border-radius:10px;padding:10px 12px}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:13px;color:#9a9a9a;margin:14px 0 6px}
+.tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.tabs button.on{background:#eee;color:#111;border-color:#eee}
+.cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.cats button.on{background:#5d0c17;border-color:#5d0c17}
+.list{display:flex;flex-direction:column;gap:8px;min-height:40px}
+.row{display:flex;align-items:center;gap:12px;background:#171717;border:1px solid #242424;border-radius:12px;padding:8px 10px}
+.row .h{cursor:grab;color:#666;font-size:18px;padding:0 4px;user-select:none;touch-action:none}
+.row img{width:96px;height:54px;object-fit:cover;border-radius:7px;background:#222;flex:none}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t small{color:#8a8a8a}
+.row .n{font-weight:700;color:#fff;background:#5d0c17;border-radius:6px;padding:1px 7px;font-size:12px}
+.row button{padding:6px 10px;font-size:13px}
+.chg{opacity:.5}
+.sortable-ghost{opacity:.35}
+.note{color:#8a8a8a;font-size:13px;margin:6px 0 14px}
+h2{font-size:15px;margin:26px 0 10px;color:#bbb;font-weight:600}
+.box{background:#141414;border:1px solid #232323;border-radius:14px;padding:18px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;align-items:center;gap:6px;margin:0;color:#ddd;font-size:14px;background:#1a1a1a;border:1px solid #2c2c2c;border-radius:999px;padding:6px 12px;cursor:pointer}
+.checks input{width:auto;margin:0}
+.prev{margin-top:10px;max-width:260px;border-radius:10px;display:none}
+.msg{font-size:13px;color:#9a9a9a}
+.msg.ok{color:#8fd18f}.msg.err{color:#ff8a8a}
+.login{max-width:520px;margin:60px auto;padding:0 20px}
+.login ol{color:#aaa;padding-left:20px}
+.login li{margin:6px 0}
+.hide{display:none!important}
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<div id="login" class="login hide">
+  <h1 style="font-size:22px">Admin do portfólio</h1>
+  <p class="note">Cole sua chave do GitHub para editar os vídeos. Ela fica salva só neste navegador.</p>
+  <input id="tok" type="password" placeholder="github_pat_…" autocomplete="off">
+  <div class="actions"><button class="pri" id="go">Entrar</button></div>
+  <p class="msg" id="lmsg"></p>
+  <details style="margin-top:24px;color:#aaa"><summary>Como criar a chave</summary>
+    <ol>
+      <li>Abra github.com/settings/personal-access-tokens/new</li>
+      <li>Nome: <i>portfolio admin</i>. Expiração: a que preferir.</li>
+      <li>Repository access: <b>Only select repositories</b> → <b>portfolio</b>.</li>
+      <li>Permissions → Repository → <b>Contents: Read and write</b>.</li>
+      <li>Gere a chave, copie e cole aqui. Não envie essa chave para ninguém.</li>
+    </ol>
+  </details>
+</div>
+
+<div id="app" class="hide">
+  <div class="top">
+    <h1>Admin do portfólio</h1>
+    <span class="msg" id="msg"></span>
+    <a class="btn ghost" href="/" target="_blank" style="text-decoration:none">Ver site</a>
+    <button class="pri" id="save" disabled>Salvar</button>
+  </div>
+  <div class="wrap">
+    <div class="tabs">
+      <button data-tab="best" class="on">Best work</button>
+      <button data-tab="all">Todos os vídeos</button>
+      <button data-tab="add">+ Adicionar vídeo</button>
+    </div>
+
+    <section id="t-best">
+      <div class="cats" id="bcats"></div>
+      <p class="note">Arraste para mudar a ordem. Máximo de 3 por categoria.</p>
+      <div class="list" id="blist"></div>
+      <h2>Outros vídeos desta categoria</h2>
+      <div class="list" id="bothers"></div>
+    </section>
+
+    <section id="t-all" class="hide">
+      <p class="note">Arraste pelo ⠿ para mudar a ordem em que aparecem no site.</p>
+      <div class="list" id="alist"></div>
+    </section>
+
+    <section id="t-add" class="hide">
+      <div class="box">
+        <h2 id="ftitle" style="margin-top:0">Adicionar vídeo</h2>
+        <label>Link do YouTube ou do Instagram</label>
+        <input id="f-url" placeholder="https://youtu.be/… ou https://www.instagram.com/reel/…">
+        <label>Título</label>
+        <input id="f-title" placeholder="Ex.: Pantons Squad">
+        <label>Etiqueta (aparece em cima do card)</label>
+        <input id="f-cat" placeholder="Ex.: Vlog, Brand Manifesto, Documentary">
+        <label>Categorias</label>
+        <div class="checks" id="f-keys"></div>
+        <label>Descrição curta (em inglês)</label>
+        <textarea id="f-desc" placeholder="Ex.: YouTube vlog edit with captions and fast pacing."></textarea>
+        <label>Capa (obrigatória para Instagram; no YouTube é opcional)</label>
+        <input id="f-cover" type="file" accept="image/*">
+        <img id="f-prev" class="prev" alt="">
+        <div class="actions">
+          <button class="pri" id="f-ok">Adicionar à lista</button>
+          <button class="ghost" id="f-cancel">Cancelar</button>
+        </div>
+        <p class="msg" id="fmsg"></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="sortable.min.js"></script>
+<script>
+const OWNER = 'pedrohenriqueapolinario19-boop', REPO = 'portfolio', BRANCH = 'main';
+const CATS = [['motion', 'Motion Design'], ['documentario', 'Documentary'], ['truecrime', 'True Crime'], ['jogos', 'Gaming'], ['vlogs', 'Vlogs'], ['social', 'Social Media']];
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const keyOf = (w) => w.ig || w.id || w.file;
+let token = '', data = null, sha = '', dirty = false, bcat = 'motion', editing = null, pendingCovers = {}, newCover = null;
+
+const b64enc = (str) => btoa(unescape(encodeURIComponent(str)));
+const b64dec = (b) => decodeURIComponent(escape(atob(b.replace(/\n/g, ''))));
+async function gh(path, opts = {}) {
+  const r = await fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/' + path + (opts.method ? '' : '?ref=' + BRANCH + '&t=' + Date.now()), {
+    method: opts.method || 'GET',
+    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(r.status + ' ' + (e.message || '')); }
+  return r.json();
+}
+function setMsg(t, cls) { const m = $('msg'); m.textContent = t; m.className = 'msg ' + (cls || ''); }
+function mark() { dirty = true; $('save').disabled = false; setMsg('Alterações não salvas'); }
+const thumb = (w) => pendingCovers[keyOf(w)] || (w.cover || w.poster ? (w.cover || w.poster) : (w.id ? 'https://i.ytimg.com/vi/' + w.id + '/hqdefault.jpg' : ''));
+const catNames = (w) => w.keys.map((k) => (CATS.find((c) => c[0] === k) || [k, k])[1]).join(', ');
+
+async function load() {
+  try {
+    const f = await gh('works.json');
+    sha = f.sha; data = JSON.parse(b64dec(f.content));
+    data.top = data.top || {};
+    localStorage.setItem('gh_token', token);
+    $('login').classList.add('hide'); $('app').classList.remove('hide');
+    render();
+  } catch (e) {
+    $('login').classList.remove('hide'); $('app').classList.add('hide');
+    $('lmsg').textContent = 'Não consegui entrar (' + e.message + '). Confira a chave.'; $('lmsg').className = 'msg err';
+  }
+}
+
+function rowHTML(w, opts) {
+  return '<div class="row" data-k="' + esc(keyOf(w)) + '">' +
+    (opts.drag ? '<span class="h" title="Arraste">⠿</span>' : '') +
+    (opts.n ? '<span class="n">' + String(opts.n).padStart(2, '0') + '</span>' : '') +
+    '<img src="' + esc(thumb(w)) + '" alt="" loading="lazy">' +
+    '<div class="t"><b>' + esc(w.title) + '</b><small>' + esc(w.cat) + ' · ' + esc(catNames(w)) + '</small></div>' +
+    (opts.btns || '') + '</div>';
+}
+
+let sorts = [];
+function render() {
+  sorts.forEach((s) => s.destroy()); sorts = [];
+  const byKey = (k) => data.works.find((w) => keyOf(w) === k);
+  // best work
+  $('bcats').innerHTML = CATS.map(([k, n]) => '<button data-c="' + k + '" class="' + (k === bcat ? 'on' : '') + '">' + n + '</button>').join('');
+  const top = (data.top[bcat] || []).filter(byKey);
+  data.top[bcat] = top;
+  $('blist').innerHTML = top.length ? top.map((k, i) => rowHTML(byKey(k), { drag: true, n: i + 1, btns: '<button data-rm="' + esc(k) + '">Tirar</button>' })).join('') : '<p class="note">Nenhum vídeo escolhido. Sem escolha, o site mostra os 3 primeiros desta categoria.</p>';
+  const others = data.works.filter((w) => w.keys.includes(bcat) && !top.includes(keyOf(w)));
+  $('bothers').innerHTML = others.length ? others.map((w) => rowHTML(w, { btns: '<button data-addtop="' + esc(keyOf(w)) + '"' + (top.length >= 3 ? ' disabled' : '') + '>+ Best work</button>' })).join('') : '<p class="note">Nenhum outro vídeo nesta categoria.</p>';
+  if (top.length) sorts.push(Sortable.create($('blist'), { handle: '.h', animation: 160, onEnd: () => { data.top[bcat] = [...$('blist').children].map((r) => r.dataset.k); mark(); render(); } }));
+  // all
+  $('alist').innerHTML = data.works.map((w) => rowHTML(w, { drag: true, btns: '<button data-edit="' + esc(keyOf(w)) + '">Editar</button><button data-del="' + esc(keyOf(w)) + '">Apagar</button>' })).join('');
+  sorts.push(Sortable.create($('alist'), { handle: '.h', animation: 160, onEnd: () => { const order = [...$('alist').children].map((r) => r.dataset.k); data.works.sort((a, b) => order.indexOf(keyOf(a)) - order.indexOf(keyOf(b))); mark(); } }));
+  $('f-keys').innerHTML = CATS.map(([k, n]) => '<label><input type="checkbox" value="' + k + '">' + n + '</label>').join('');
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (t.dataset.tab) { document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b === t)); ['best', 'all', 'add'].forEach((x) => $('t-' + x).classList.toggle('hide', x !== t.dataset.tab)); if (t.dataset.tab === 'add' && !editing) resetForm(); }
+  if (t.dataset.c) { bcat = t.dataset.c; render(); }
+  if (t.dataset.rm) { data.top[bcat] = data.top[bcat].filter((k) => k !== t.dataset.rm); mark(); render(); }
+  if (t.dataset.addtop) { (data.top[bcat] = data.top[bcat] || []).push(t.dataset.addtop); mark(); render(); }
+  if (t.dataset.del) {
+    const w = data.works.find((x) => keyOf(x) === t.dataset.del);
+    if (!confirm('Apagar "' + w.title + '" do site?')) return;
+    data.works = data.works.filter((x) => x !== w);
+    Object.keys(data.top).forEach((c) => { data.top[c] = data.top[c].filter((k) => k !== keyOf(w)); });
+    mark(); render();
+  }
+  if (t.dataset.edit) { editing = data.works.find((x) => keyOf(x) === t.dataset.edit); fillForm(editing); document.querySelector('[data-tab=add]').click(); }
+});
+
+function parseURL(u) {
+  u = (u || '').trim();
+  let m = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([A-Za-z0-9_-]{11})/);
+  if (m) return { id: m[1] };
+  m = u.match(/instagram\.com\/(reels?|p|tv)\/([A-Za-z0-9_-]+)/);
+  if (m) return { ig: m[2], igp: m[1] === 'p' };
+  return null;
+}
+function resetForm() {
+  editing = null; newCover = null;
+  ['f-url', 'f-title', 'f-cat', 'f-desc'].forEach((i) => { $(i).value = ''; });
+  $('f-cover').value = ''; $('f-prev').style.display = 'none';
+  document.querySelectorAll('#f-keys input').forEach((c) => { c.checked = false; });
+  $('ftitle').textContent = 'Adicionar vídeo'; $('f-ok').textContent = 'Adicionar à lista'; $('fmsg').textContent = '';
+  $('f-url').disabled = false;
+}
+function fillForm(w) {
+  resetForm(); editing = w;
+  $('f-url').value = w.ig ? 'https://www.instagram.com/' + (w.igp ? 'p' : 'reel') + '/' + w.ig + '/' : (w.id ? 'https://youtu.be/' + w.id : w.file || '');
+  $('f-url').disabled = !!w.file;
+  $('f-title').value = w.title || ''; $('f-cat').value = w.cat || ''; $('f-desc').value = w.desc || '';
+  document.querySelectorAll('#f-keys input').forEach((c) => { c.checked = w.keys.includes(c.value); });
+  const th = thumb(w); if (th) { $('f-prev').src = th; $('f-prev').style.display = 'block'; }
+  $('ftitle').textContent = 'Editar vídeo'; $('f-ok').textContent = 'Salvar alterações na lista';
+}
+$('f-cancel').onclick = () => { resetForm(); document.querySelector('[data-tab=all]').click(); };
+$('f-cover').onchange = () => {
+  const f = $('f-cover').files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const sc = Math.min(1, 1280 / img.width), c = document.createElement('canvas');
+    c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    newCover = c.toDataURL('image/jpeg', 0.84); $('f-prev').src = newCover; $('f-prev').style.display = 'block';
+  };
+  img.src = URL.createObjectURL(f);
+};
+$('f-ok').onclick = () => {
+  const fm = $('fmsg'); fm.className = 'msg err';
+  const keys = [...document.querySelectorAll('#f-keys input:checked')].map((c) => c.value);
+  const title = $('f-title').value.trim();
+  let w = editing ? { ...editing } : {};
+  if (!editing || !editing.file) {
+    const p = parseURL($('f-url').value);
+    if (!p) { fm.textContent = 'Link inválido. Use um link do YouTube ou do Instagram.'; return; }
+    delete w.id; delete w.ig; delete w.igp; delete w.clip;
+    Object.assign(w, p); if (editing && editing.clip && p.id === editing.id) w.clip = editing.clip;
+    if (!w.igp) delete w.igp;
+  }
+  if (!title) { fm.textContent = 'Coloque um título.'; return; }
+  if (!keys.length) { fm.textContent = 'Escolha pelo menos uma categoria.'; return; }
+  const k = keyOf(w);
+  if (data.works.some((x) => keyOf(x) === k && x !== editing)) { fm.textContent = 'Esse vídeo já está no site.'; return; }
+  if (w.ig && !newCover && !w.cover) { fm.textContent = 'Vídeos do Instagram precisam de uma capa.'; return; }
+  w.title = title; w.cat = $('f-cat').value.trim() || (w.ig ? 'Reels · Instagram' : ''); w.keys = keys; w.desc = $('f-desc').value.trim();
+  if (newCover) { const path = 'covers/' + k.replace(/[^A-Za-z0-9_-]/g, '_') + '.jpg'; pendingCovers[k] = newCover; w[w.file || w.clip ? 'poster' : 'cover'] = path; }
+  if (editing) {
+    const old = keyOf(editing);
+    data.works[data.works.indexOf(editing)] = w;
+    if (old !== k) Object.keys(data.top).forEach((c) => { data.top[c] = data.top[c].map((x) => (x === old ? k : x)); });
+    Object.keys(data.top).forEach((c) => { if (!keys.includes(c)) data.top[c] = (data.top[c] || []).filter((x) => x !== k); });
+  } else data.works.unshift(w);
+  mark(); render(); resetForm();
+  fm.className = 'msg ok'; fm.textContent = 'Pronto. Agora clique em Salvar lá em cima para publicar.';
+};
+
+$('save').onclick = async () => {
+  $('save').disabled = true; setMsg('Salvando…');
+  try {
+    for (const k of Object.keys(pendingCovers)) {
+      const w = data.works.find((x) => keyOf(x) === k); if (!w) continue;
+      const path = w.cover || w.poster;
+      let csha; try { csha = (await gh(path)).sha; } catch (e) {}
+      await gh(path, { method: 'PUT', body: { message: 'Admin: cover for ' + w.title, content: pendingCovers[k].split(',')[1], branch: BRANCH, sha: csha } });
+    }
+    const r = await gh('works.json', { method: 'PUT', body: { message: 'Admin: update works', content: b64enc(JSON.stringify(data, null, 2) + '\n'), branch: BRANCH, sha } });
+    sha = r.content.sha; pendingCovers = {}; dirty = false;
+    setMsg('Salvo! O site atualiza em cerca de 1 minuto.', 'ok');
+  } catch (e) {
+    $('save').disabled = false;
+    setMsg('Erro ao salvar: ' + e.message + (String(e.message).startsWith('409') ? ' (recarregue a página)' : ''), 'err');
+  }
+};
+addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+$('go').onclick = () => { token = $('tok').value.trim(); if (token) load(); };
+$('tok').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
+token = localStorage.getItem('gh_token') || '';
+if (token) load(); else $('login').classList.remove('hide');
+</script>
+</body>
+</html>
