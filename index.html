@@ -377,6 +377,7 @@ try {
 } catch (e) {}
 const absU = (u) => (!u || /^(https?:|data:|\/)/.test(u)) ? u : '/' + u;
 DATA.works.forEach((w) => ['cover', 'poster', 'clip', 'file'].forEach((f) => { if (w[f]) w[f] = absU(w[f]); }));
+[DATA.top, DATA.order].forEach((m) => Object.keys(m || {}).forEach((c) => { m[c] = m[c].map((k) => (/\.mp4$/.test(k) ? absU(k) : k)); }));
 const WORKS = DATA.works;
 const CAR = WORKS.filter((w) => !w.ig);
 const FILTERS = [['todos', 'All'], ['motion', 'Motion Design'], ['documentario', 'Documentary'], ['truecrime', 'True Crime'], ['jogos', 'Gaming'], ['vlogs', 'Vlogs'], ['social', 'Social Media']];
