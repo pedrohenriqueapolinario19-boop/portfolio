@@ -6,6 +6,21 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Pedro Apolinário — Video Editor &amp; Motion Designer</title>
 <meta name="description" content="Portfolio of Pedro Apolinário, video editor and motion designer for YouTube channels and brands.">
+<!--OG-->
+<meta property="og:type" content="video.other">
+<meta property="og:site_name" content="Pedro Apolinário">
+<meta property="og:title" content="Pedro Apolinário · Video Editor">
+<meta property="og:description" content="Grab some popcorn and check out my work.">
+<meta property="og:url" content="https://portfoliopedroapolinario-xi.vercel.app/">
+<meta property="og:image" content="https://portfoliopedroapolinario-xi.vercel.app/covers/kyiv_mp4.jpg">
+<meta property="og:video" content="https://portfoliopedroapolinario-xi.vercel.app/kyiv.mp4">
+<meta property="og:video:secure_url" content="https://portfoliopedroapolinario-xi.vercel.app/kyiv.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://portfoliopedroapolinario-xi.vercel.app/covers/kyiv_mp4.jpg">
+<!--/OG-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -351,15 +366,17 @@ body.mload #mcur{opacity:1;transform:scale(1)}
   </div>
 </div>
 
-<script src="videos.js"></script>
+<script src="/videos.js"></script>
 <script>
 {
-const DATA = (() => { try { const x = new XMLHttpRequest(); x.open('GET', 'works.json?v=' + Date.now(), false); x.send(); if (x.status === 200) return JSON.parse(x.responseText); } catch (e) {} return { works: [], top: {} }; })();
+const DATA = (() => { try { const x = new XMLHttpRequest(); x.open('GET', '/works.json?v=' + Date.now(), false); x.send(); if (x.status === 200) return JSON.parse(x.responseText); } catch (e) {} return { works: [], top: {} }; })();
 // vídeos publicados pelo site privado
 try {
   const x = new XMLHttpRequest(); x.open('GET', '/api/videos', false); x.send();
   if (x.status === 200) juntarVideos(DATA, JSON.parse(x.responseText));
 } catch (e) {}
+const absU = (u) => (!u || /^(https?:|data:|\/)/.test(u)) ? u : '/' + u;
+DATA.works.forEach((w) => ['cover', 'poster', 'clip', 'file'].forEach((f) => { if (w[f]) w[f] = absU(w[f]); }));
 const WORKS = DATA.works;
 const CAR = WORKS.filter((w) => !w.ig);
 const FILTERS = [['todos', 'All'], ['motion', 'Motion Design'], ['documentario', 'Documentary'], ['truecrime', 'True Crime'], ['jogos', 'Gaming'], ['vlogs', 'Vlogs'], ['social', 'Social Media']];
@@ -603,7 +620,7 @@ function openWork(w, ctx) {
   if (!w.clip && !w.ig && !w.file && !w.drive) mountYP(w);
   if (!w.ig) addWM();
   hashBeforeVideo = vctx === 'top' ? topHash() : filterHash();
-  setHash((vctx === 'top' ? topHash() : (FSLUG[filter] ? filterHash() : '#work/all')) + '/' + slugOf(w));
+  setHash((vctx === 'top' ? topHash() : (FSLUG[filter] ? filterHash() : '/work/all')) + '/' + slugOf(w));
   lastFocus = document.activeElement;
   $('modal').classList.add('on'); modalOpen = true; refreshMedia();
   document.body.style.overflow = 'hidden';
@@ -625,11 +642,12 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && modalOpen) closeM
 /* shareable links: #work/<filter> and #video/<name> */
 const FSLUG = { todos: '', motion: 'motion-design', documentario: 'documentary', truecrime: 'true-crime', jogos: 'gaming', vlogs: 'vlogs', social: 'social-media' };
 const slugOf = (w) => w.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const filterHash = () => FSLUG[filter] ? '#work/' + FSLUG[filter] : '#work';
-const topHash = () => '#top3/' + FSLUG[hfilter];
+const filterHash = () => FSLUG[filter] ? '/work/' + FSLUG[filter] : '/work';
+const topHash = () => '/top3/' + FSLUG[hfilter];
 const keyOfSlug = (sl) => Object.keys(FSLUG).find((key) => FSLUG[key] === sl);
 var vctx = 'work', hashBeforeVideo = '', routing = false;
-function setHash(h) { try { history.replaceState(null, '', h ? h : location.pathname + location.search); } catch (e) {} }
+function setHash(h) { try { h = (h || '').replace(/^#/, '/'); history.replaceState(null, '', h || '/'); } catch (e) {} }
+function curRoute() { const h = location.hash.slice(1); if (/^(top3|work|video)(\/|$)/.test(h)) return h; const p = location.pathname.slice(1); return /^(top3|work|video)(\/|$)/.test(p) ? p : ''; }
 function revealWork(instant) {
   const sec = $('work'), was = sec.hidden;
   if (was) { sec.hidden = false; sec.classList.add('reveal'); observeMedia(); refreshMedia(); }
@@ -642,7 +660,7 @@ function goTop3(k) {
 const findW = (sl) => WORKS.find((x) => slugOf(x) === sl);
 const inTop = (k, w) => topList(k).some((o) => o.w === w);
 function route() {
-  const parts = decodeURIComponent(location.hash.slice(1)).split('/');
+  const parts = decodeURIComponent(curRoute()).split('/');
   const [sec, a, b] = parts;
   routing = true; setTimeout(() => { routing = false; }, 1500);
   if (sec === 'top3') {
@@ -675,7 +693,7 @@ addEventListener('scroll', () => {
     if (modalOpen || routing) return;
     const mid = innerHeight / 2, inSec = (el) => { if (!el || el.hidden) return false; const r = el.getBoundingClientRect(); return r.top <= mid && r.bottom >= mid; };
     const h = inSec($('highlights')) ? topHash() : inSec($('work')) ? filterHash() : '';
-    if ((location.hash || '') !== h) setHash(h);
+    if ((location.pathname === '/' ? '' : location.pathname) !== h || location.hash) setHash(h);
   }, 200);
 }, { passive: true });
 addEventListener('hashchange', route);

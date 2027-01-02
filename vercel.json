@@ -1,3 +1,10 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "functions": {
+    "api/page.js": { "includeFiles": "{index.html,works.json,videos.js}" }
+  },
+  "rewrites": [
+    { "source": "/:sec(top3|work|video)", "destination": "/api/page?p=:sec" },
+    { "source": "/:sec(top3|work|video)/:rest*", "destination": "/api/page?p=:sec/:rest*" }
+  ]
 }
